@@ -1,0 +1,178 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage{geometry}
+\usepackage{hyperref}
+
+\geometry{margin=1in}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+
+\DeclareMathOperator{\clip}{clip}
+\DeclareMathOperator{\id}{id}
+\DeclareMathOperator{\Fin}{Fin}
+\DeclareMathOperator{\SHA}{SHA256}
+
+\title{\textbf{Constrained Relational Persistence: Toward an Operational Algebra of Structural Survival Under Transformation}}
+\author{Gage Fry \\
+\small Repository \& Provenance: \url{https://github.com} \\
+\small Preprint Branch: \texttt{FR-FOURCE-FORMAL-001}}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Classical algebraic and dynamical frameworks typically assume either unconstrained, lossless composition or track the persistence of individual state coordinates rather than relational organization across boundary saturation and constituent turnover. We introduce an operational algebraic formalism---\textbf{Coherence Under Constraint (CUC)}---centered on the three-stage composition kernel $x \star_K y = R_K(\Pi_K(m(x, y)))$, basin equivalence classes $[x]_K$, tropical min-plus distortion routing, and sheaf/stack overlap gluing with explicit obstruction logging. We prove that basin equivalence forms a formal equivalence relation whose zero-width limit recovers classical pointwise equality ($x = y$), while threshold compatibility fails transitivity. We demonstrate that constraint clipping induces path-dependent non-associativity ($53.67\%$ violation rate over $[-15, 15]^3$) and restore exact associativity via sufficient-statistic commutative monoids. Finally, we establish six explicit falsification criteria (F1--F6) and a SHA-256 event-sourced verification ledger.
+\end{abstract}
+
+\section{Introduction: Persistence Is Not Sameness}
+Across physical, biological, and informational domains, systems routinely exchange constituent matter and redistribute energy while maintaining a recognizable relational organization. Conversely, constituent matter and energy may be conserved across a destructive transition while the relational organization defining the system vanishes. Neither classical conservation laws nor unconstrained pointwise equality ($x = y$) directly formalizes structural survival under boundary constraints:
+
+\begin{quote}
+\textbf{Central Operational Proposition:} For a system $S$ undergoing transformation $T$ subject to active constraints $C$, there exists a describable relational structure $R$ whose persistence, degradation, or loss can be quantified by an operational functional $P_R(S, T, C)$ independently of the persistence of individual constituents.
+\end{quote}
+
+We situate \textbf{Coherence Under Constraint (CUC)} alongside four established research programs: (1) \emph{Ontic Structural Realism} (Ladyman \& Ross, 2007), supplying a constructive algebra for constrained composition; (2) \emph{Quantum Coherence Resource Theories} (Baumgratz et al., 2014), generalizing coherence survival beyond Hilbert-space basis dependence; (3) \emph{Projected Dynamical Systems} (Dupuis \& Nagurney, 1993) and \emph{Tropical Path Algebra}; and (4) \emph{Sheaf-Theoretic Data Fusion}, operationalizing failed gluing as structured Obstruction Ledger records.
+\section{The Constrained Operator Kernel and Basin Equivalence}
+
+\begin{definition}[Coherence Functional, Distortion Energy, and Feasible Set]
+A \emph{coherence functional} is a map $C: X \to [0, 1]$ assigning an internal structural coherence score to each state in $X$. For regularization $\varepsilon > 0$, the \emph{distortion energy} is $E(x) = -\log(\max(C(x), \varepsilon))$. A \emph{constraint regime} $K$ specifies a nonempty admissible subset $F(K) \subseteq X$.
+\end{definition}
+
+\begin{definition}[Canonical Constrained Product and Settlement Map]
+A \emph{Coherence Algebra} is a tuple $\mathcal{F} = (X, C, K, F(K), m, \Pi_K, R_K, \star_K, \tau)$ comprising raw coupling $m: X \times X \rightharpoonup Y$, deterministic selector $\Pi_K: Y \to F(K)$, and stabilization flow $R_K: F(K) \to F(K)$. The \emph{canonical constrained product} and \emph{settlement map} are:
+\begin{equation}
+x \star_K y = R_K\!\left(\Pi_K(m(x, y))\right), \qquad S_K(x) = R_K\!\left(\Pi_K(x)\right).
+\end{equation}
+\end{definition}
+
+\begin{proposition}[Closure Under $F(K)$]
+If $\Pi_K: X \to F(K)$ and $R_K: F(K) \to F(K)$, then $x \star_K y \in F(K)$ for all $x, y \in X$.
+\end{proposition}
+\begin{proof}
+For any $x, y \in X$, $\Pi_K(m(x, y)) \in F(K)$, and $R_K$ maps $F(K)$ into itself.
+\end{proof}
+
+\begin{remark}[Non-Transitivity of Threshold Compatibility]
+Threshold compatibility $x \approx_{\tau,K} y$ ($x \star_K y \in F(K)$ and $C(x \star_K y) \ge \tau$) is not generally transitive: under $C_{\mathrm{pair}}(x, y) = \exp(-|x - y|)$ with $\tau = e^{-1}$, $0 \approx_{\tau,K} 1$ and $1 \approx_{\tau,K} 2$, yet $C_{\mathrm{pair}}(0, 2) = e^{-2} < \tau$.
+\end{remark}
+
+\begin{definition}[Basin Equivalence, Co-Centers, and Coherence Horizon]
+Let $b: S_K(X) \to B$ classify settled states into discrete attractor basins. Two states $x, y \in X$ are \emph{basin-equivalent}, written $x \sim_K y$, iff $b(S_K(x)) = b(S_K(y))$. The equivalence class $[x]_K = \{y \in X \mid y \sim_K x\}$ has \emph{co-center} $c_i = \arg\min_{x \in B_i} E(S_K(x))$ and \emph{Coherence Horizon} $\partial B_i = \overline{B_i} \cap \overline{X \setminus B_i}$.
+\end{definition}
+
+\begin{theorem}[Basin Equivalence and Classical Limit]
+For any $S_K$ and $b$, $\sim_K$ is an equivalence relation on $X$. In the unconstrained, zero-width basin limit ($\Pi_K = R_K = b = \id_X$, $[x]_K = \{x\}$), basin equivalence reduces to classical pointwise equality: $x \sim_K y \iff x = y$.
+\end{theorem}
+\begin{proof}
+Reflexivity, symmetry, and transitivity follow from equality on $B$; substituting $\Pi_K = R_K = b = \id_X$ yields $b(S_K(x)) = x$.
+\end{proof}
+
+\paragraph{Operational Terminology Note.}
+We refer to the generalized invariant pattern of relational persistence under constrained transformation operationally as \textbf{Fource}, remaining strictly reducible to explicit state spaces $X$, constraints $K$, and falsifiable basin boundaries $\partial B_i$.
+\section{Path Dependence, Recovery Inverses, and Sufficient-Statistic Restoration}
+
+\begin{theorem}[Non-Associativity Under Clipping Projection]
+Even when raw coupling $m$ is strictly associative, $\star_K$ is not universally associative: $(x \star_K y) \star_K z \neq x \star_K (y \star_K z)$.
+\end{theorem}
+\begin{proof}
+Let $X = \mathbb{R}$, $m(x, y) = x + y$, $K = [0, 10]$, $\Pi_K(u) = \clip(u, 0, 10)$, and $R_K(u) = u$. For $(8, 5, -4)$:
+\begin{equation}
+(8 \star_K 5) \star_K (-4) = \clip(10 - 4, 0, 10) = 6 \neq 9 = \clip(8 + 1, 0, 10) = 8 \star_K (5 \star_K (-4)).
+\end{equation}
+Exhaustive evaluation over all $31^3 = 29,791$ integer triplets in $[-15, 15]^3$ yields $15,990$ non-associative triplets ($53.67\%$ violation rate), with first counterexample $(-15, -15, 1)$.
+\end{proof}
+
+\begin{proposition}[Sufficient Conditions for Associativity]
+Let $P_K = R_K \circ \Pi_K$. If $m$ is associative and $P_K$ is coupling-compatible on both sides---$P_K(m(P_K(a), b)) = P_K(m(a, b))$ and $P_K(m(a, P_K(b))) = P_K(m(a, b))$---then $\star_K$ is associative.
+\end{proposition}
+
+\begin{definition}[Basin Recovery Inverse]
+Given a constraint-relative basin identity $e_K$ ($x \star_K e_K \sim_K x$), a state $y \in X$ is a \emph{right basin recovery inverse} of $x$ under $K$ if $x \star_K y \sim_K e_K$.
+\end{definition}
+
+\begin{theorem}[Irreversibility Under Non-Injective Projection]
+If $a \neq b$ satisfy $P_K(a) = P_K(b) = s$, no memoryless map $g: F(K) \to X$ acting solely on $s$ can recover both pre-projected states without lifting states into memory-augmented pairs $\tilde{x} = (x, m)$ recording the discarded residual $m$.
+\end{theorem}
+
+\begin{theorem}[Commutative Monoid Restoration]
+Lift each complex carrier $z_k = A_k e^{i\phi_k}$ to $s_k = (1, e^{i\phi_k}, A_k, \phi_k \bmod 2\pi)$ inside $S = \mathbb{N} \times \mathbb{C} \times \mathbb{R}_{\ge 0} \times (\mathbb{R}/2\pi\mathbb{Z})$ under:
+\begin{equation}
+(n_1, L_1, A_1, \Phi_1) \boxplus (n_2, L_2, A_2, \Phi_2) = \bigl(n_1 + n_2,\; L_1 + L_2,\; A_1 A_2,\; \Phi_1 + \Phi_2 \pmod{2\pi}\bigr).
+\end{equation}
+Then $(S, \boxplus, e)$ forms a \emph{commutative monoid} with identity $e = (0, 0, 1, 0)$, recovering the Kuramoto order parameter $r = |L|/n$ and finalized carrier via $\Fin(n, L, A, \Phi) = A e^{i\Phi} \exp[-\beta(1 - |L|/n)]$.
+\end{theorem}
+\section{Continuous Flows, Tropical Path Optimization, and Local-to-Global Gluing}
+
+\subsection{Projected Dynamical Systems and Control Barrier Functions}
+For a nonempty closed convex set $K \subset \mathbb{H}$ and descent field $-F: K \to \mathbb{H}$, constrained evolution obeys the \emph{Projected Dynamical System} $\dot{x}(t) = \Pi_K(x(t), -F(x(t)))$ (Dupuis \& Nagurney, 1993). By Moreau's Decomposition (1962), $\Pi_K(x, v) = P_{T_K(x)}(v) = v - P_{N_K(x)}(v)$, so $x^* \in K$ is stationary iff $\langle F(x^*), y - x^* \rangle \ge 0$ for all $y \in K$. On non-convex safe superlevel sets $S = \{x \mid h(x) \ge 0\}$, forward-invariance is enforced smoothly via a Control Barrier Function (CBF) quadratic program restricting $\nabla h(x) \cdot \dot{x} \ge -\alpha(h(x))$ (Ames et al., 2019).
+
+\subsection{Multiplicative-to-Additive Tropical Semiring Isomorphism}
+\begin{proposition}[Tropical Semiring Isomorphism]
+The map $\Phi(c) = -\log c$ ($\Phi(0) = +\infty$) is an exact semiring isomorphism from $([0, 1], \max, \cdot)$ onto the tropical min-plus semiring $\mathbb{R}_{\mathrm{trop}} = (\mathbb{R}_{\ge 0} \cup \{+\infty\}, \oplus, \otimes)$ with $a \oplus b = \min(a, b)$ and $a \otimes b = a + b$.
+\end{proposition}
+Given edge-distortion matrix $A_{ij} = \Phi(c_{ij})$, the Kleene star closure $A^* = I \oplus A \oplus A^{\otimes 2} \oplus \dots \oplus A^{\otimes (n-1)}$ resolves all-pairs optimal coherence routing in polynomial time. Multi-lens evaluations $\vec{C}(x) = (C_1, \dots, C_m)$ are stabilized via weighted geometric coherence $G_w(x) = \exp\bigl(\sum_i w_i \log \max(C_i(x), \varepsilon) / \sum_i w_i\bigr)$ paired with critical gate $C_{\min}(x) = \min_i C_i(x)$.
+
+\subsection{Sheaf Gluing, Stack Cocycles, and the Obstruction Ledger}
+Given a cover $\{U_i \to U\}_{i \in I}$ with local sections $s_i \in \mathcal{F}(U_i)$, basin sheaf gluing requires compatible epistemic layers and pairwise overlap agreement $s_i\vert{}_{U_i \cap U_j} \sim_K s_j\vert{}_{U_i \cap U_j}$. Stack descent via transition maps $\varphi_{ij}$ further requires triviality of the triple-overlap cocycle $\Omega_{ijk} = \varphi_{jk} \circ \varphi_{ij} \circ \varphi_{ik}^{-1} \sim_K \id$. Failed overlaps are logged in an append-only \textbf{Obstruction Ledger} rather than averaged. Moreover, Selmer's cubic curve $3x^3 + 4y^3 + 5z^3 = 0$ possesses local solutions in $\mathbb{R}$ and every $\mathbb{Q}_p$, yet has zero rational solutions in $\mathbb{Q}$ due to a Brauer--Manin obstruction (Selmer, 1951), requiring explicit descent verification before global promotion.
+\section{Typed Claim Calculus and Cryptographic Provenance}
+
+\begin{definition}[Typed Carried Sequent]
+Every assertion $c$ is evaluated inside a declared coherence-world $\mathcal{W}$ via a proof-relevant judgment:
+\begin{equation}
+\Gamma; \Delta \vdash_{\mathcal{W}} p \rightsquigarrow c : A @ \nu \, [\sigma]
+\end{equation}
+where $\Gamma$ is persistent comonadic context, $\Delta$ denotes active assumptions, $p$ is an explicit witness carrier inhabiting claim $c$ of type $A$ at status $\nu \in \Omega_{\mathcal{W}}$, and $\sigma = (s_{\mathrm{formal}}, s_{\mathrm{software}}, s_{\mathrm{empirical}}, s_{\mathrm{descent}}, s_{\mathrm{safety}})$ is a five-dimensional validation vector.
+\end{definition}
+
+\begin{theorem}[The Non-Promotion Law]
+No claim $c : A @ \nu$ may transition to a stronger type $B$ or higher status $\nu'$ merely by cross-world translation, repetition, or database ingestion. A transition $(A @ \nu) \to (B @ \nu')$ is admissible iff there exists a registered Promotion Morphism $m : (A @ \nu) \to (B @ \nu')$ matching $\mathcal{W}$, carrying a verifier certificate, and satisfied by normalized carriers covering all required constructors of $m$.
+\end{theorem}
+\begin{proof}
+By construction of the runtime guard (\texttt{FourceLedger.promote\_claim}), any transition lacking a valid morphism signature, certificate, or required carrier constructor raises an atomic exception prior to database commit.
+\end{proof}
+
+\paragraph{SHA-256 Event-Sourced Ledger.}
+All state transitions are persisted in atomic SQLite transactions as an append-only log where each event $E_k$ commits its canonical JSON payload, input carrier hashes, and predecessor digest $H_{k-1}$ via $H_k = \SHA(\mathrm{CanonicalJSON}(E_k \parallel H_{k-1}))$, enabling $O(N)$ tamper detection.
+\section{Falsification Criteria (The Kill Box) and Benchmark Roadmap}
+
+Table~\ref{tab:killbox} specifies six explicit falsification conditions (F1--F6) governing Coherence Under Constraint. Subsequent empirical work (Paper II) will evaluate $P_R(S, T, C)$ under timestamped Open Science Framework (OSF) preregistration across condensed-phase lattice transitions, Kuramoto coupled oscillators under node turnover, cellular automata gliders against shuffled null controls ($H_0$), and multi-sensor sheaf covers.
+
+\begin{table}[htbp]
+\centering
+\caption{The Fource Kill Box: Explicit Falsification Criteria (F1--F6).}
+\label{tab:killbox}
+\begin{tabular}{@{}llp{5.8cm}p{4.2cm}@{}}
+\toprule
+\textbf{ID} & \textbf{Failure Mode} & \textbf{Formal Trigger Condition} & \textbf{Mandatory Action} \\
+\midrule
+\textbf{F1} & Redundancy & $P_R(S, T, C)$ reduces to an existing invariant with zero added utility. & Retire construct; adopt standard terminology. \\
+\textbf{F2} & Observer & Persistence depends on arbitrary coordinate or coarse-graining choices. & Reject universality; restrict to declared frames. \\
+\textbf{F3} & Cross-Domain & Kernel $\star_K$ fails across structurally distinct benchmark systems. & Abandon universality; classify as domain-specific. \\
+\textbf{F4} & Predictive & Produces no bounds or classifications unavailable from simpler models. & Classify strictly as philosophical vocabulary. \\
+\textbf{F5} & Conservation & Mechanism violates established conservation laws without evidence. & Immediately reject and quarantine mechanism. \\
+\textbf{F6} & Ontology & Ordinary dynamics fully explain persistence without a new medium. & Refuse to infer an ontological substrate. \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Methodological Disclosure (AI Collaboration and SAR Control).}
+Generative AI systems were utilized during hypothesis exploration, adversarial criticism, formalization, and software implementation. To prevent Self-Referential Amplification (SAR), AI-generated recurrence was never treated as independent corroboration. All mathematical propositions are governed by an open-source \texttt{pytest} falsification suite and cryptographic ledger (\texttt{FourceLedger}).
+
+\begin{thebibliography}{9}
+\bibitem{ames2019} Ames, A. D., et al. (2019). Control barrier functions: Theory and applications. \emph{Proc. 18th European Control Conference (ECC)}, 3420--3431.
+\bibitem{baumgratz2014} Baumgratz, T., Cramer, M., \& Plenio, M. B. (2014). Quantifying coherence. \emph{Physical Review Letters}, 113(14), 140401.
+\bibitem{dupuis1993} Dupuis, P., \& Nagurney, A. (1993). Dynamical systems and variational inequalities. \emph{Annals of Operations Research}, 44(1), 7--42.
+\bibitem{ladyman2007} Ladyman, J., \& Ross, D. (2007). \emph{Every Thing Must Go: Metaphysics Naturalized}. Oxford University Press.
+\bibitem{moreau1962} Moreau, J. J. (1962). D\'ecomposition orthogonale d'un espace hilbertien selon deux c\^ones mutuellement polaires. \emph{C. R. Acad. Sci. Paris}, 255, 238--240.
+\bibitem{selmer1951} Selmer, E. S. (1951). The Diophantine equation $ax^3 + by^3 + cz^3 = 0$. \emph{Acta Mathematica}, 85, 203--362.
+\end{thebibliography}
+
+\end{document}
