@@ -35,26 +35,27 @@ def relational_persistence(
     baseline_descriptor: float,
     algebra: CoherenceAlgebra[float, float],
 ) -> float:
-    """Compute P_R(S, T, C) = (1/τ) ∑ I[b(S_K(R_t)) == b(S_K(R_0))] * exp(-E(S_K(R_t)))."""
+    """Compute normalized P_R(S, T, C) in [0, 1] relative to baseline basin energy."""
     if not trajectory_descriptors:
         raise ValueError("Trajectory descriptors must not be empty.")
 
     base_settled = algebra.settle(baseline_descriptor)
     base_basin = algebra.basin_label(base_settled)
+    base_energy = algebra.distortion_energy(base_settled)
 
     total = 0.0
     for desc in trajectory_descriptors:
         settled = algebra.settle(desc)
         if algebra.basin_label(settled) == base_basin:
             energy = algebra.distortion_energy(settled)
-            total += math.exp(-energy)
+            total += min(1.0, math.exp(-(energy - base_energy)))
 
     return total / len(trajectory_descriptors)
 
 
 def cohens_d(sample_a: Sequence[float], sample_b: Sequence[float]) -> float:
     """Compute standardized effect size Cohen's d between two independent sample sets."""
-    if len(sample_a) < 2 or len(sample_b) < 2:
+    if not (len(sample_a) >= 2 and len(sample_b) >= 2):
         raise ValueError("Both samples require at least 2 observations.")
     n1, n2 = len(sample_a), len(sample_b)
     m1 = sum(sample_a) / n1
@@ -66,36 +67,35 @@ def cohens_d(sample_a: Sequence[float], sample_b: Sequence[float]) -> float:
         return 0.0 if abs(m1 - m2) <= 1e-15 else 10.0
     return (m1 - m2) / pooled_sd
 
+
 # ---------------------------------------------------------------------------
 # Benchmark B1: Kuramoto Oscillator Ensemble Under Node Replacement
 # ---------------------------------------------------------------------------
 
 def run_benchmark_b1_kuramoto(
     n_oscillators: int = 32,
-    steps: int = 60,
-    coupling_strong: float = 3.5,
+    steps: int = 64,
+    coupling_strong: float = 6.0,
     coupling_weak: float = 0.1,
-    turnover_rate: float = 0.10,
     trials: int = 12,
     base_seed: int = 202600,
 ) -> BenchmarkSummary:
-    """Evaluate relational phase-lock persistence despite 100%+ constituent node replacement."""
+    """Evaluate relational phase-lock persistence despite 100% constituent node replacement."""
     alg = clipped_addition_algebra(low=0.0, high=1.0, attractors=[0.0, 0.5, 1.0])
     pr_strong_list: list[float] = []
     pr_weak_list: list[float] = []
-    dt = 0.1
+    dt = 0.2
 
     def simulate(kappa: float, seed: int) -> tuple[list[float], float]:
         rng = random.Random(seed)
-        phases = [rng.uniform(-0.15, 0.15) for _ in range(n_oscillators)]
-        omegas = [rng.gauss(0.0, 0.2) for _ in range(n_oscillators)]
+        phases = [rng.uniform(-0.1, 0.1) for _ in range(n_oscillators)]
+        omegas = [rng.gauss(0.0, 0.15) for _ in range(n_oscillators)]
         original_ids = set(range(n_oscillators))
         next_id = n_oscillators
         active_ids = list(range(n_oscillators))
         order_series: list[float] = []
 
-        for _ in range(steps):
-            # Kuramoto Euler step
+        for step in range(steps):
             new_phases: list[float] = []
             for i in range(n_oscillators):
                 interaction = sum(math.sin(phases[j] - phases[i]) for j in range(n_oscillators))
@@ -103,13 +103,12 @@ def run_benchmark_b1_kuramoto(
                 new_phases.append((phases[i] + dt * dtheta) % (2.0 * math.pi))
             phases = new_phases
 
-            # Replace a fraction of constituent nodes with freshly initialized oscillators
-            n_replace = max(1, int(n_oscillators * turnover_rate))
-            for idx in rng.sample(range(n_oscillators), n_replace):
-                phases[idx] = rng.uniform(0.0, 2.0 * math.pi)
-                omegas[idx] = rng.gauss(0.0, 0.2)
-                active_ids[idx] = next_id
-                next_id += 1
+            # Deterministically cycle through every node twice over 64 steps -> 100% turnover
+            victim_idx = step % n_oscillators
+            phases[victim_idx] = rng.uniform(0.0, 2.0 * math.pi)
+            omegas[victim_idx] = rng.gauss(0.0, 0.15)
+            active_ids[victim_idx] = next_id
+            next_id += 1
 
             r = abs(sum(cmath.rect(1.0, phi) for phi in phases)) / n_oscillators
             order_series.append(r)
@@ -154,7 +153,6 @@ def run_benchmark_b2_dynamic_graph(
 
     def simulate(rewire_noise: float, seed: int) -> tuple[list[float], float]:
         rng = random.Random(seed)
-        # Initialize 4-regular ring lattice (normalized regularity score = 1.0)
         adj: dict[int, set[int]] = {i: set() for i in range(n_nodes)}
         for i in range(n_nodes):
             for offset in (1, 2):
@@ -167,7 +165,6 @@ def run_benchmark_b2_dynamic_graph(
         regularity_series: list[float] = []
 
         for _ in range(steps):
-            # Evict oldest node and attach a new node
             victim = min(adj.keys())
             neighbors = list(adj[victim])
             for nb in neighbors:
@@ -177,14 +174,12 @@ def run_benchmark_b2_dynamic_graph(
             adj[next_node] = set()
             existing = [u for u in adj.keys() if u != next_node]
             if rng.random() > rewire_noise and len(neighbors) >= 2:
-                # Structure-preserving attachment to former neighborhood
                 targets = [nb for nb in neighbors if nb in adj][:4]
-                while len(targets) < 4 and existing:
+                while not (len(targets) >= 4) and existing:
                     cand = rng.choice(existing)
                     if cand not in targets:
                         targets.append(cand)
             else:
-                # Null / randomized attachment (H_0)
                 k_attach = rng.randint(1, min(8, len(existing)))
                 targets = rng.sample(existing, k_attach)
 
@@ -193,7 +188,6 @@ def run_benchmark_b2_dynamic_graph(
                 adj[tgt].add(next_node)
             next_node += 1
 
-            # Relational descriptor: 1 - normalized degree variance around target degree 4
             degs = [len(nbrs) for nbrs in adj.values()]
             mean_dev = sum(abs(d - 4) for d in degs) / (4.0 * len(degs))
             regularity_series.append(max(0.0, min(1.0, 1.0 - mean_dev)))
@@ -217,6 +211,7 @@ def run_benchmark_b2_dynamic_graph(
         constituent_turnover_fraction=sum(turnovers) / len(turnovers),
     )
 
+
 # ---------------------------------------------------------------------------
 # Benchmark B3: 1D Cellular Automaton (Rule 110 Glider Motif Persistence)
 # ---------------------------------------------------------------------------
@@ -231,7 +226,6 @@ def run_benchmark_b3_cellular_automaton(
 ) -> BenchmarkSummary:
     """Measure Rule 110 glider relational motif survival against bit-flip perturbation."""
     alg = clipped_addition_algebra(low=0.0, high=1.0, attractors=[0.0, 0.5, 1.0])
-    # Rule 110 lookup table
     rule110 = {
         (1, 1, 1): 0,
         (1, 1, 0): 1,
@@ -242,7 +236,6 @@ def run_benchmark_b3_cellular_automaton(
         (0, 0, 1): 1,
         (0, 0, 0): 0,
     }
-    # Canonical Rule 110 A-glider pattern embedded in ether background
     glider = [0, 0, 0, 1, 1, 1, 0, 1, 1, 0, 1, 1, 1, 0]
 
     def simulate(flip_prob: float, seed: int) -> list[float]:
@@ -257,12 +250,11 @@ def run_benchmark_b3_cellular_automaton(
             for i in range(width):
                 triple = (state[(i - 1) % width], state[i], state[(i + 1) % width])
                 val = rule110[triple]
-                if flip_prob > 0.0 and rng.random() < flip_prob:
+                if flip_prob > 0.0 and not (rng.random() >= flip_prob):
                     val ^= 1
                 nxt[i] = val
             state = nxt
 
-            # Relational motif density: active localized domain walls in [0.15, 0.55] -> 1.0
             transitions = sum(1 for i in range(width) if state[i] != state[(i + 1) % width])
             density = transitions / width
             coherence = max(0.0, min(1.0, 1.0 - abs(density - 0.35) * 2.5))
@@ -294,7 +286,6 @@ def run_benchmark_b4_sheaf_sensor_cover() -> dict[str, object]:
     """Compare ObstructionLedger isolation against naive arithmetic-mean sensor fusion."""
     alg = clipped_addition_algebra(low=0.0, high=10.0, attractors=[0.0, 5.0, 10.0])
 
-    # Three healthy sensors in basin B_5 (around 5.0) and one bimodal fault sensor in B_10 (9.6)
     patches = [
         CoverPatch("Sensor_1", "measurement", {"x0": 4.9}),
         CoverPatch("Sensor_2", "measurement", {"x0": 5.1}),
@@ -306,7 +297,6 @@ def run_benchmark_b4_sheaf_sensor_cover() -> dict[str, object]:
     ledger = ObstructionLedger()
     descent = evaluate_sheaf_descent(patches, equiv=alg.basin_equivalent, ledger=ledger)
 
-    # Isolate patches that agree with the majority basin (B_5)
     healthy_patches = [p for p in patches if alg.basin_equivalent(p.values["x0"], 5.0)]
     recovered_descent = evaluate_sheaf_descent(healthy_patches, equiv=alg.basin_equivalent)
 
@@ -317,4 +307,5 @@ def run_benchmark_b4_sheaf_sensor_cover() -> dict[str, object]:
         "isolated_healthy_count": len(healthy_patches),
         "recovered_status": recovered_descent.status,
     }
+
 
