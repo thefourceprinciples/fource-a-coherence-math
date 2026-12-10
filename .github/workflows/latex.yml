@@ -52,8 +52,5 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: FOURCE_PREPRINT_PDFS
-          path: |
-            paper/PAPER_01_PREPRINT.pdf
-            paper/PAPER_02_PREPRINT.pdf
-            paper/PAPER_03_PREPRINT.pdf
+          path: paper/*.pdf
           retention-days: 90
