@@ -217,7 +217,7 @@ def run_benchmark_b2_dynamic_graph(
 # ---------------------------------------------------------------------------
 
 def run_benchmark_b3_cellular_automaton(
-    width: int = 64,
+    width: int = 128,
     generations: int = 60,
     noise_low: float = 0.0,
     noise_high: float = 0.25,
@@ -257,7 +257,7 @@ def run_benchmark_b3_cellular_automaton(
 
             transitions = sum(1 for i in range(width) if state[i] != state[(i + 1) % width])
             density = transitions / width
-            coherence = max(0.0, min(1.0, 1.0 - abs(density - 0.35) * 2.5))
+            coherence = max(0.0, min(1.0, 1.0 - abs(density - 0.15) * 3.0))
             motif_scores.append(coherence)
         return motif_scores
 
