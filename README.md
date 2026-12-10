@@ -2,7 +2,7 @@
 
 **Constrained Relational Persistence, Basin Equivalence, and Typed Claim Verification (Fource-A Curriculum & Engine)**
 
-**Status:** `CI & Provenance: 26/26 Passing` &bull; `Preprints: Papers I–III (LaTeX)` &bull; `License: AGPL-3.0`
+***Status:** `DOI: 10.5281/zenodo.25031401` &bull; `CI & Provenance: 26/26 Passing` &bull; `Preprints: Papers I–III (LaTeX)` &bull; `License: AGPL-3.0`
 
 
 <blockquote>
