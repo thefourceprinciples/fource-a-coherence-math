@@ -1,10 +1,10 @@
 """Preregistered Cross-Domain Benchmarks & Paired Kill Box F1 Audit (FR-FOURCE-BENCH-002).
 
 Implements the blind Relational Persistence functional P_R(S, T, C), null controls (H_0),
-and a paired trial-by-trial comparison against the classical Constituent Identity Baseline
-P_const on the identical state trajectories to test Kill Box Criterion F1 (Redundancy):
-1. B1: Kuramoto Oscillator Ensemble under continuous constituent turnover.
-2. B2: Node-Replacing Dynamic Graph preserving degree-distribution relational structure.
+and a paired trial-by-trial comparison against the trajectory-averaged Constituent Identity
+Baseline P_const on identical trajectories to test Kill Box Criterion F1 (Redundancy):
+1. B1: Kuramoto Oscillator Ensemble under 100% constituent node replacement.
+2. B2: Node-Replacing Dynamic Graph under 100% vertex replacement.
 3. B3: 1D Cellular Automaton (Rule 110 glider motif survival vs. bit-flip perturbation).
 4. B4: Multi-Sensor Bimodal Sheaf Cover (ObstructionLedger isolation vs. mean-averaging).
 """
@@ -57,7 +57,7 @@ def relational_persistence(
     return total / len(trajectory_descriptors)
 
 def cohens_d(sample_a: Sequence[float], sample_b: Sequence[float]) -> float:
-    """Compute standardized effect size Cohen's d between two independent sample sets."""
+    """Compute standardized effect size Cohen's d (returns +inf when sd == 0 and mean != 0)."""
     if not (len(sample_a) >= 2 and len(sample_b) >= 2):
         raise ValueError("Both samples require at least 2 observations.")
     n1, n2 = len(sample_a), len(sample_b)
@@ -67,18 +67,18 @@ def cohens_d(sample_a: Sequence[float], sample_b: Sequence[float]) -> float:
     v2 = sum((x - m2) ** 2 for x in sample_b) / (n2 - 1)
     pooled_sd = math.sqrt(((n1 - 1) * v1 + (n2 - 1) * v2) / (n1 + n2 - 2))
     if pooled_sd <= 1e-15:
-        return 0.0 if abs(m1 - m2) <= 1e-15 else 10.0
+        return 0.0 if abs(m1 - m2) <= 1e-15 else math.inf
     return (m1 - m2) / pooled_sd
 
 def paired_effect_size(diffs: Sequence[float]) -> float:
-    """Compute one-sample paired Cohen's d = mean(diffs) / sd(diffs)."""
+    """Compute one-sample paired Cohen's d (returns +inf when sd == 0 and mean != 0)."""
     if not (len(diffs) >= 2):
         raise ValueError("Paired diffs require at least 2 observations.")
     mean_d = sum(diffs) / len(diffs)
     var_d = sum((d - mean_d) ** 2 for d in diffs) / (len(diffs) - 1)
     sd_d = math.sqrt(var_d)
     if sd_d <= 1e-15:
-        return 0.0 if abs(mean_d) <= 1e-15 else 10.0
+        return 0.0 if abs(mean_d) <= 1e-15 else math.inf
     return mean_d / sd_d
 # ---------------------------------------------------------------------------
 # Benchmark B1: Kuramoto Oscillator Ensemble Under Node Replacement
@@ -92,7 +92,7 @@ def run_benchmark_b1_kuramoto(
     trials: int = 12,
     base_seed: int = 202600,
 ) -> BenchmarkSummary:
-    """Evaluate paired P_R vs. P_const constituent overlap on identical turnover trials."""
+    """Evaluate paired P_R vs. trajectory-mean P_const on 100%-turnover Kuramoto trials."""
     alg = clipped_addition_algebra(low=0.0, high=1.0, attractors=[0.0, 0.5, 1.0])
     pr_strong_list: list[float] = []
     pr_weak_list: list[float] = []
@@ -173,7 +173,7 @@ def run_benchmark_b2_dynamic_graph(
     trials: int = 12,
     base_seed: int = 202700,
 ) -> BenchmarkSummary:
-    """Evaluate paired P_R vs. P_const vertex overlap on identical node-replacement trials."""
+    """Evaluate paired P_R vs. trajectory-mean P_const on 100%-turnover graph trials."""
     alg = clipped_addition_algebra(low=0.0, high=1.0, attractors=[0.0, 0.5, 1.0])
     pr_coherent: list[float] = []
     pr_null: list[float] = []
@@ -267,7 +267,7 @@ def run_benchmark_b3_cellular_automaton(
     trials: int = 12,
     base_seed: int = 202800,
 ) -> BenchmarkSummary:
-    """Measure Rule 110 glider relational motif survival vs. pointwise cell-overlap baseline."""
+    """Measure Rule 110 glider relational motif survival against bit-flip perturbation."""
     alg = clipped_addition_algebra(low=0.0, high=1.0, attractors=[0.0, 0.5, 1.0])
     rule110 = {
         (1, 1, 1): 0,
@@ -314,6 +314,9 @@ def run_benchmark_b3_cellular_automaton(
     pr_noisy: list[float] = []
     p_const_list: list[float] = []
     paired_diffs: list[float] = []
+    decoupled_trials = 0
+    turnover_frac = 0.0  # Fixed-lattice CA replaces 0% of spatial cell coordinates
+
     for t in range(trials):
         s_clean, p_const_i = simulate(noise_low, base_seed + t)
         s_noisy, _ = simulate(noise_high, base_seed + 1000 + t)
@@ -324,17 +327,19 @@ def run_benchmark_b3_cellular_automaton(
         pr_noisy.append(pr_n)
         p_const_list.append(p_const_i)
         paired_diffs.append(pr_i - p_const_i)
+        if turnover_frac >= 1.0 - 1e-12 and pr_i >= 0.85:
+            decoupled_trials += 1
 
     return BenchmarkSummary(
         benchmark_id="B3-Rule110-Glider-CA",
         mean_pr_coherent=sum(pr_clean) / len(pr_clean),
         mean_pr_null_or_broken=sum(pr_noisy) / len(pr_noisy),
         cohens_d=cohens_d(pr_clean, pr_noisy),
-        constituent_turnover_fraction=1.0,
+        constituent_turnover_fraction=turnover_frac,
         mean_p_const_coherent=sum(p_const_list) / len(p_const_list),
         mean_paired_diff=sum(paired_diffs) / len(paired_diffs),
         paired_cohens_d=paired_effect_size(paired_diffs),
-        decoupling_rate=1.0,
+        decoupling_rate=decoupled_trials / trials,
     )
 
 # ---------------------------------------------------------------------------
