@@ -1,47 +1,61 @@
-# Coherence Mathematics (`coherence-math`)
+# Coherence Mathematics (`fource-a-coherence-math`)
 
 **Constrained Relational Persistence, Basin Equivalence, and Typed Claim Verification (Fource-A Curriculum & Engine)**
 
-[![CI](https://github.com)](https://github.com)
-[![License: AGPL v3](https://shields.io)](https://gnu.org)
+<p>
+  <a href="https://github.com">
+    <img src="https://github.com" alt="CI &amp; Provenance" />
+  </a>
+  <a href="https://github.com">
+    <img src="https://github.com" alt="Paper I LaTeX PDF" />
+  </a>
+  <a href="https://gnu.org">
+    <img src="https://shields.io" alt="License: AGPL v3" />
+  </a>
+</p>
 
-## Overview
-Classical algebra begins with pointwise equality ($x = y$) and assumes lossless, unconstrained operations. **Coherence Mathematics (Fource-A)** generalizes classical algebra for systems governed by active constraints, saturation, boundary conditions, and state memory.
-
-In this framework, classical equality is recovered as the zero-width basin limit of **Basin Equivalence** ($x \sim_K y$), where distinct states belong to the same coherent identity-region under constraint regime $K$.
-
-### Core Operator Kernel
-Every constrained operation decomposes into three stages (*Compose. Constrain. Stabilize.*):
-$$x \star_K y = R_K\!\left(\Pi_K(m(x, y))\right)$$
-* **$m(x, y)$**: Raw, unconstrained coupling.
-* **$\Pi_K$**: Constraint projection into the admissible region $A_K$.
-* **$R_K$**: Stabilization flow into a local attractor basin.
+<blockquote>
+  <strong><a href="https://github.io">Launch Interactive Browser Playground (GitHub Pages)</a></strong> &mdash; Test constrained operator clipping (&star;<sub>K</sub>), tropical min-plus shortest paths (A*), and sheaf overlap obstruction gluing live in your browser.
+</blockquote>
 
 ---
 
-## Repository Structure
-* `curriculum/` — **MATH 240: Foundations of Coherence Mathematics** (8-module college syllabus, proofs, and worked comparisons against standard algebra).
-* `src/coherence_math/` — Reference Python implementation of the operator kernel, tropical min-plus semiring, sheaf/stack obstruction ledger, and typed claim calculus.
-* `tests/` — Property-based and exhaustive falsification suite verifying algebraic closure, non-associativity bounds, sufficient-statistic monoids, and cryptographic ledger integrity.
-* `PROVENANCE.sha256` — Cryptographic checksum manifest verifying archival integrity across modules.
+## Overview
+Classical algebra begins with pointwise equality ($x = y$) and assumes flat, lossless, unconstrained operations. **Coherence Mathematics (Fource-A)** generalizes classical algebra for systems governed by active constraints, boundary saturation, path dependence, and multi-lens observation.
 
-## Quickstart
-```bash
-# 1. Clone the repository
-git clone https://github.com
-cd coherence-math
+In this framework, classical equality emerges as the zero-width basin limit of **Basin Equivalence** ($x \sim_K y$), where distinct states settle into the same coherent identity-region under constraint regime $K$.
 
-# 2. Create a virtual environment and install in editable mode
-python3 -m venv .venv
-source .venv/bin/activate
-pip install -e ".[dev]"
+### Core Operator Kernel (*Compose. Constrain. Stabilize.*)
+$$x \star_K y = R_K\!\left(\Pi_K(m(x, y))\right)$$
+* **$m(x, y)$**: Raw, unconstrained coupling.
+* **$\Pi_K$**: Constraint projection into the admissible region $F(K)$.
+* **$R_K$**: Stabilization flow into a local attractor basin.
+---
 
-# 3. Run the verification & falsification test suite
-pytest
+## Repository Map
 
-# 4. Verify archival SHA-256 provenance
-sha256sum -c PROVENANCE.sha256
-```
+### 1. Academic Preprint & Falsification Protocol
+* <a href="paper/PAPER_01_PREPRINT.tex"><code>paper/PAPER_01_PREPRINT.tex</code></a> &mdash; Publication-ready LaTeX manuscript: <em>Constrained Relational Persistence: Toward an Operational Algebra of Structural Survival Under Transformation</em> (automatically compiled to PDF via GitHub Actions).
+* <a href="docs/FOURCE_KILL_BOX.md"><code>docs/FOURCE_KILL_BOX.md</code></a> &mdash; Explicit falsification criteria (<strong>F1&ndash;F6</strong>), OSF preregistration checklist, and AI collaboration / SAR controls.
+* <a href="CITATION.cff"><code>CITATION.cff</code></a> &mdash; Machine-readable APA and BibTeX citation metadata.
 
-## Epistemic & Falsification Discipline
-This repository enforces the **Non-Promotion Law**: no mathematical conjecture, simulation, or structural analogy may be promoted to a verified theorem without an explicit, auditable proof carrier (`fource_ledger`). All physical interpretations remain strictly quarantined pending independent experimental replication.
+### 2. College Curriculum (<code>MATH 240: Foundations of Coherence Mathematics</code>)
+* <a href="curriculum/syllabus.md"><code>curriculum/syllabus.md</code></a> &mdash; Master syllabus &amp; side-by-side mapping against standard college algebra.
+* <a href="curriculum/module_01_basins.md">Module 1: From Pointwise Equality to Coherence Basins</a>
+* <a href="curriculum/module_02_operator_kernel.md">Module 2: The Constrained Operator Kernel (&star;<sub>K</sub>)</a>
+* Module 3: Constraint-Relative Identity, Inverses, and Hysteresis</a>
+* <a href="curriculum/module_04_boundaries_dynamics.md">Module 4: Inequalities, Boundaries, and Projected Dynamics</a>
+* <a href="curriculum/module_05_tropical_paths.md">Module 5: Monomials, Tropical Semirings, and Path Algebra</a>
+* <a href="curriculum/module_06_morphisms_functors.md">Module 6: Morphisms, Functors, and Controlled Aperture</a>
+* <a href="curriculum/module_07_sheaves_obstructions.md">Module 7: Systems of Equations as Sheaves, Stacks, and Obstructions</a>
+* <a href="curriculum/module_08_claim_calculus.md">Module 8: Computational Lab &mdash; Typed Claim Calculus &amp; Cryptographic Ledger</a>
+* <a href="docs/SOLUTIONS_MANUAL.md"><code>docs/SOLUTIONS_MANUAL.md</code></a> &mdash; Complete analytical and computational solutions for Problem Sets 1&ndash;8.
+
+### 3. Reference Python Engine & Cryptographic Ledger (<code>src/coherence_math/</code>)
+* <strong><code>kernel.py</code></strong> &mdash; Constrained operator &star;<sub>K</sub>, basin equivalence, 53.67% associativity audit, and sufficient-statistic monoid restoration.
+* <strong><code>tropical.py</code></strong> &mdash; Multiplicative-to-additive distortion isomorphism $E(c) = -\log c$, min-plus matrix closure $A^*$, and weighted geometric coherence $G_w(x)$.
+* <strong><code>dynamics.py</code></strong> &mdash; Projected Dynamical Systems ($\dot{x} = \Pi_K(x, -\nabla E(x))$), Moreau cone decomposition, Variational Inequalities, and Control Barrier Functions (CBFs).
+* <strong><code>sheaf.py</code></strong> &mdash; Graded morphisms, &Ccaron;ech overlap gluing, stack triple-overlap cocycles (&Omega;<sub>ijk</sub>), <code>ObstructionLedger</code>, and Selmer cubic local-to-global audit.
+* <strong><code>ledger.py</code></strong> &mdash; Event-sourced SQLite Typed Claim Calculus enforcing the <strong>Non-Promotion Law</strong> with SHA-256 parent-hash chaining.
+* <a href="examples/algebra_vs_fource.py"><code>examples/algebra_vs_fource.py</code></a> &mdash; Runnable capstone demonstration contrasting classical algebra against Fource-A.
+* <a href="PROVENANCE.sha256"><code>PROVENANCE.sha256</code></a> &mdash; Automated cryptographic checksum manifest updated on every commit.
