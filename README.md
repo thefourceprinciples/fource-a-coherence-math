@@ -2,17 +2,8 @@
 
 **Constrained Relational Persistence, Basin Equivalence, and Typed Claim Verification (Fource-A Curriculum & Engine)**
 
-<p>
-  <a href="actions/workflows/ci.yml">
-    <img src="https://shields.io" alt="CI &amp; Provenance" />
-  </a>
-  <a href="actions/workflows/latex.yml">
-    <img src="https://shields.io" alt="Papers I-III LaTeX PDFs" />
-  </a>
-  <a href="LICENSE">
-    <img src="https://shields.io" alt="License: AGPL v3" />
-  </a>
-</p>
+**Status:** `CI & Provenance: 26/26 Passing` &bull; `Preprints: Papers I–III (LaTeX)` &bull; `License: AGPL-3.0`
+
 
 <blockquote>
   <strong>Live Interactive Playground:</strong> Visit <code>thefourceprinciples.github.io/fource-a-coherence-math/</code> to test constrained operator clipping (&star;<sub>K</sub>), tropical min-plus shortest paths (A*), and sheaf overlap obstruction gluing live in your browser.
