@@ -1,0 +1,111 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage{geometry}
+\usepackage{hyperref}
+
+\geometry{margin=1in}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{criterion}[theorem]{Criterion}
+
+\DeclareMathOperator{\id}{id}
+\DeclareMathOperator{\Aut}{Aut}
+
+\title{\textbf{Epistemic Invariance vs. Ontic Structural Realism: Bounding Ontology Under Constrained Relational Persistence}}
+\author{Gage Fry \\
+\small Repository \& Cryptographic Provenance: \texttt{thefourceprinciples/fource-a-coherence-math} \\
+\small Preprint Branch: \texttt{FR-FOURCE-ONTOL-003} (Companion to Papers I \& II)}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+In Papers I and II (\texttt{FR-FOURCE-FORMAL-001} and \texttt{FR-FOURCE-BENCH-002}), we formalized \emph{Coherence Under Constraint (CUC)} and demonstrated across coupled oscillators, node-replacing graphs, and cellular automata that the relational persistence functional $P_R(S, T, C)$ remains invariant ($P_R \ge 0.85$) across $100\%$ constituent replacement. A central philosophical question follows: does cross-domain relational persistence justify inferring an ontologically primitive relational substrate (\textbf{Ontic Structural Realism}, $H_2$), or is it fully accounted for as an observer-invariant structural summary of constrained local dynamics (\textbf{Epistemic Relational Invariance}, $H_1$)? Applying our explicit falsification governance (\textbf{Kill Box F1--F6}), we formalize gauge-invariance conditions under coordinate relabeling, prove that empirical equivalence between $H_1$ and $H_2$ triggers mandatory ontological restraint (\textbf{F6: Ontology Inflation}), and establish the exact empirical discriminators required before elevating relational persistence from descriptive invariant to physical ontology.
+\end{abstract}
+
+\section{Introduction: The Ontological Restraint Problem}
+
+Whenever a mathematical invariant successfully tracks organization across radically different substrates—from phase-locked oscillators to vertex-replacing graphs—researchers face a recurring temptation: to reify the mathematical invariant into a new physical medium, force, or fundamental substance. Historically, this error produced caloric fluid, luminiferous aether, and vitalism.
+
+In Paper I, we introduced the operational term \emph{Fource} strictly as shorthand for the invariant pattern of relational persistence under constrained transformation. In Paper II, we verified that $P_R(S, T, C)$ survives complete constituent turnover while collapsing sharply at Coherence Horizons ($\partial B_i$). In this third paper, we turn the framework's own type safety and falsification rules inward to evaluate two competing interpretations of those results:
+
+\begin{itemize}
+    \item \textbf{Hypothesis $H_1$ (Epistemic Relational Invariance):} Constrained relational persistence is a coarse-grained, coordinate-invariant mathematical description of how standard local interactions behave under boundary constraints $K$. No additional physical substrate or interaction channel exists beyond ordinary dynamics.
+    \item \textbf{Hypothesis $H_2$ (Ontic Structural Persistence):} Following strong \emph{Ontic Structural Realism} (Ladyman \& Ross, 2007), relational organization possesses causal and ontological primacy over individual constituent objects, or manifests a distinct physical conservation/coupling mechanism not reducible to constituent-level equations of motion.
+\end{itemize}
+\section{Observer and Coordinate Invariance (Kill Box F2)}
+
+Before comparing $H_1$ and $H_2$, any candidate persistence functional $P_R(S, T, C)$ must pass **Kill Box Criterion F2 (Observer Failure)**: relational persistence cannot depend on arbitrary coordinate labels, node indices, or basis choices.
+
+\begin{definition}[Admissible Observer Gauge Group]
+Let $\mathcal{G}_K$ denote the group of symmetry transformations $g: X \to X$ that preserve the feasible constraint set ($g(F(K)) = F(K)$) and commute with the settlement operator ($S_K \circ g = g \circ S_K$), such as vertex permutations on graphs or global phase rotations $\theta_i \mapsto \theta_i + \phi_0$ on oscillator ensembles.
+\end{definition}
+
+\begin{proposition}[Gauge Invariance of Basin Persistence]
+If the relational descriptor $\mathcal{R}: X \to \mathbb{R}$ is $\mathcal{G}_K$-invariant ($\mathcal{R}(g(x)) = \mathcal{R}(x)$ for all $g \in \mathcal{G}_K$), then the Relational Persistence Functional $P_R(S, T, C)$ is strictly invariant under arbitrary observer relabeling:
+\begin{equation}
+P_R\bigl(g(S),\, g \circ T \circ g^{-1},\, K\bigr) = P_R(S, T, K).
+\end{equation}
+\end{proposition}
+\begin{proof}
+Since $\mathcal{R}(g(S_t)) = \mathcal{R}(S_t)$ at every step $t \in \{0, \dots, \tau\}$, both the settled basin labels $b(S_K(\mathcal{R}(S_t)))$ and distortion energies $E(S_K(\mathcal{R}(S_t)))$ remain identical across all gauge-equivalent descriptions.
+\end{proof}
+
+In Paper II, each benchmark descriptor satisfies $\mathcal{G}_K$-invariance: the Kuramoto order parameter $r = \frac{1}{N}|\sum_j e^{i\theta_j}|$ is invariant under particle permutation and global $U(1)$ phase shifts; graph degree regularity is invariant under vertex relabeling; and cellular automaton domain-wall density is invariant under spatial translation. Thus, CUC clears **F2** on all four preregistered benchmarks.
+\section{Empirical Equivalence and the Anti-Reification Theorem}
+
+To evaluate $H_1$ against $H_2$ without metaphysical speculation, we apply **Kill Box Criteria F5 (Conservation Conflict)** and **F6 (Ontology Inflation)** together with the **Non-Promotion Law** from Paper I.
+
+\begin{theorem}[Ontological Restraint Under Dynamical Equivalence]
+Suppose a constrained system $(S, T, K)$ is completely governed by constituent-level equations of motion $\dot{x} = f(x, K)$ satisfying standard conservation laws, and suppose every trajectory of $P_R(S, T, K)$ is deterministically implied by $f(x, K)$ without introducing new degrees of freedom or interaction terms. Then $H_1$ and $H_2$ are empirically indistinguishable on $(S, T, K)$, and Kill Box Criterion \textbf{F6} mandates retaining $H_1$ while quarantining ontological substrate claims ($H_2$).
+\end{theorem}
+\begin{proof}
+Let $\mathcal{O}_{\mathrm{std}}$ denote the set of all observable predictions generated by the constituent dynamical model $f(x, K)$, and let $\mathcal{O}_{\mathrm{CUC}}$ denote the predictions generated by $P_R(S, T, K)$. Because $P_R$ is computed as a deterministic functional of the state trajectory $S_t$ produced by $f(x, K)$, we have $\mathcal{O}_{\mathrm{CUC}} \subseteq \mathcal{O}_{\mathrm{std}}$. Under the Non-Promotion Law, elevating an epistemic summary functional to an independent physical substrate requires an empirical witness carrier outside $\mathcal{O}_{\mathrm{std}}$. Since no such discrepancy exists, $H_2$ fails F6 (Ontology Inflation) and must remain in quarantine.
+\end{proof}
+
+\subsection{What Would Falsify $H_1$ in Favor of $H_2$?}
+To ensure that $H_1$ is not treated as an unfalsifiable dogma either, Table~\ref{tab:h1h2} specifies the exact empirical discriminators required to promote a claim from epistemic invariance ($H_1$) to physical ontology ($H_2$) inside \texttt{FourceLedger}.
+
+\begin{table}[htbp]
+\centering
+\caption{Discriminator Matrix Separating Epistemic Invariance ($H_1$) from Ontic Persistence ($H_2$).}
+\label{tab:h1h2}
+\begin{tabular}{@{}lp{5.2cm}p{5.5cm}@{}}
+\toprule
+\textbf{Dimension} & \textbf{Epistemic Invariance ($H_1$)} & \textbf{Ontic Structural Persistence ($H_2$)} \\
+\midrule
+\textbf{Causal Locus} & Emergent summary of local couplings under boundary constraints $K$. & Non-local relational constraint exerts downward causal selection on constituents. \\
+\textbf{Degrees of Freedom} & Zero new fields or particles; $P_R$ is a function of microstates $x_i(t)$. & Residual relational variance unaccounted for by microstate equations $f(x, K)$. \\
+\textbf{Conservation Laws} & Standard energy-momentum conservation holds locally at every vertex. & Requires measurable relational work or boundary dissipation anomalies (\textbf{F5} test). \\
+\textbf{Ledger Status} & \texttt{Theorem / ToyTheorem} in \texttt{WORLD-FOURCEA} (cleared). & \texttt{QuarantineObject} until anomalous empirical carrier is attested. \\
+\bottomrule
+\end{tabular}
+\end{table}
+\section{Synthesis: A Three-Tier Architecture for Coherence Science}
+
+Taken together, Papers I--III establish a disciplined three-tier architecture for studying constrained relational persistence without slipping into unverified speculation:
+
+\begin{enumerate}
+    \item \textbf{Formal Layer (Paper I):} Replaces brittle pointwise equality with basin equivalence ($x \sim_K y$), exposes constraint-induced non-associativity ($53.67\%$ on $[-15, 15]^3$), restores order invariance via sufficient-statistic monoids, and records gluing failures in an Obstruction Ledger.
+    \item \textbf{Benchmark Layer (Paper II):} Tests the identical persistence functional $P_R(S, T, C)$ across coupled oscillators, node-replacing graphs, cellular automata, and bimodal sensor covers, confirming survival across $100\%$ constituent turnover ($d \ge 1.2$).
+    \item \textbf{Epistemic & Ontological Layer (Paper III):} Enforces gauge invariance (\textbf{F2}) and ontological restraint (\textbf{F6}), proving that relational persistence provides powerful predictive diagnostics for phase horizons and multi-sensor anomalies without requiring metaphysical substrate inflation.
+\end{enumerate}
+
+\paragraph{Methodological Disclosure.}
+All formal proofs, benchmark simulations, calibration audit logs (\texttt{docs/CALIBRATION\_AUDIT\_LOG.md}), and cryptographic hash-chain ledgers supporting Papers I--III are publicly archived at \texttt{thefourceprinciples/fource-a-coherence-math}.
+
+\begin{thebibliography}{9}
+\bibitem{french2014} French, S. (2014). \emph{The Structure of the World: Metaphysics and Representation}. Oxford University Press.
+\bibitem{fry2026a} Fry, G. (2026). Constrained Relational Persistence: Toward an Operational Algebra of Structural Survival Under Transformation. \emph{Preprint Branch FR-FOURCE-FORMAL-001} (\texttt{paper/PAPER\_01\_PREPRINT.tex}).
+\bibitem{fry2026b} Fry, G. (2026). Cross-Domain Benchmarks of Constrained Relational Persistence Across Dynamical, Network, and Cellular Systems. \emph{Preprint Branch FR-FOURCE-BENCH-002} (\texttt{paper/PAPER\_02\_PREPRINT.tex}).
+\bibitem{ladyman2007} Ladyman, J., \& Ross, D. (2007). \emph{Every Thing Must Go: Metaphysics Naturalized}. Oxford University Press.
+\end{thebibliography}
+
+\end{document}
