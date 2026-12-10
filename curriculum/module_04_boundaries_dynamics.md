@@ -1,0 +1,89 @@
+# MATH 240 — Module 4: Inequalities, Boundaries, and Projected Dynamics
+
+**Return Phrase:** *Stay inside the manifold. (Boundaries redirect flow; crossing them breaks identity.)*  
+**Reference Implementation:** `src/coherence_math/dynamics.py` (Milestone 2)  
+**Related Archive Layer:** Continuous-Time Formulations & Coherence Horizon Hypothesis (CHH)
+
+---
+
+## 1. Learning Objectives
+By the end of this module, students will be able to:
+1. Upgrade classical algebraic inequalities ($a \le x \le b$) into **Feasible Constraint Manifolds** $K \subset \mathbb{H}$ and **Safe Superlevel Sets** $S = \{x \in \mathbb{R}^n \mid h(x) \ge 0\}$.
+2. Formulate continuous-time **Projected Dynamical Systems (PDS)** $\dot{x}(t) = \Pi_K(x(t), -F(x(t)))$ and decompose vector fields via **Moreau's Theorem** into tangent and normal cones.
+3. Connect stationary equilibria of projected flows to **Variational Inequalities (VIs)** on convex constraint sets.
+4. Smooth discontinuous boundary reflections on non-convex domains using **Control Barrier Functions (CBFs)** and identify **Coherence Horizons** ($\partial B_i$).
+
+---
+
+## 2. From Static Inequalities to Viability Boundaries
+In standard college algebra (MATH 101), inequalities define static shaded regions on a number line or Cartesian plane (e.g., $2x + 3y \le 12$). Once shaded, the boundary plays no dynamical role.
+
+In Coherence Mathematics, an inequality defines an **admissible viability regime** $K$. When a system evolves continuously over time—driven by an energy gradient $-\nabla E(x)$ or nominal vector field $-F(x)$—reaching the boundary $\partial K$ does not stop time; it **redirects the trajectory** along the boundary or triggers a catastrophic loss of organization (**Coherence Horizon**).
+
+---
+
+## 3. Formal Definitions
+
+### Definition 4.1: Projected Dynamical System (PDS)
+Let $\mathbb{H}$ be a Hilbert space (such as $\mathbb{R}^n$ with the standard Euclidean inner product $\langle \cdot, \cdot \rangle$), and let $K \subset \mathbb{H}$ be a nonempty, closed, and convex constraint set. Given a Lipschitz continuous vector field $-F: K \to \mathbb{H}$, the **Projected Dynamical System** is governed by:
+$$\dot{x}(t) = \Pi_K\bigl(x(t), -F(x(t))\bigr)$$
+where the directional projection operator $\Pi_K(x, v)$ restricts any candidate velocity vector $v \in \mathbb{H}$ at $x \in K$ to keep the trajectory inside $K$:
+$$\Pi_K(x, v) = \lim_{\delta \to 0^+} \frac{P_K(x + \delta v) - x}{\delta}$$
+and $P_K(z) = \arg\min_{y \in K} \|z - y\|$ is the Euclidean metric projection onto $K$.
+
+### Definition 4.2: Normal Cone and Tangent Cone
+At any point $x \in K$:
+1. The **Normal Cone** $N_K(x)$ is the set of all outward-pointing vectors forming an obtuse or right angle with every feasible direction into $K$:
+   $$N_K(x) = \bigl\{\xi \in \mathbb{H} \;\big|\; \langle \xi, z - x \rangle \le 0, \; \forall z \in K\bigr\}$$
+   *(Note: If $x$ lies strictly in the interior $\operatorname{int}(K)$, then $N_K(x) = \{0\}$.)*
+2. The **Tangent Cone** $T_K(x)$ is the polar dual cone of admissible velocities pointing into or tangent to $K$.
+
+### Definition 4.3: Control Barrier Function (CBF)
+When $K$ is **non-convex**, the metric projection $P_K(z)$ may fail to be unique or directionally differentiable. Instead, let the safe viability region $S$ be the superlevel set of a continuously differentiable function $h: \mathbb{R}^n \to \mathbb{R}$:
+$$S = \bigl\{x \in \mathbb{R}^n \;\big|\; h(x) \ge 0\bigr\}$$
+A nominal flow $\dot{x} = f(x)$ is rendered forward-invariant on $S$ by solving a quadratic program enforcing the **CBF Nagumo-type condition**:
+$$\dot{h}(x) = \nabla h(x) \cdot \dot{x} \ge -\alpha\bigl(h(x)\bigr)$$
+where $\alpha$ is an extended class-$\mathcal{K}$ function ($\alpha(0) = 0$ and strictly increasing).
+
+---
+
+## 4. Core Theorems & Proofs
+
+### Theorem 4.1: Moreau's Orthogonal Cone Decomposition
+**Statement:** For any nonempty closed convex set $K \subset \mathbb{H}$, any $x \in K$, and any velocity vector $v \in \mathbb{H}$, the projected velocity decomposes uniquely into orthogonal tangent and normal components:
+$$\Pi_K(x, v) = P_{T_K(x)}(v) = v - P_{N_K(x)}(v)$$
+with $\langle P_{T_K(x)}(v), P_{N_K(x)}(v) \rangle = 0$.
+
+**Physical Meaning:** Along the boundary $\partial K$, the constraint exerts the **minimal normal reaction force** $-P_{N_K(x)}(v)$ required to cancel the outward-pushing component of $v$, allowing the system to slide smoothly along the tangent cone without leaving $K$.
+
+### Theorem 4.2: Equivalence of Stationary Points and Variational Inequalities
+**Statement:** A state $x^* \in K$ is a stationary equilibrium of the Projected Dynamical System ($\Pi_K(x^*, -F(x^*)) = 0$) if and only if $x^*$ solves the **Variational Inequality (VI)**:
+$$\bigl\langle F(x^*), x - x^* \bigr\rangle \ge 0, \quad \forall x \in K$$
+
+**Proof:**
+1. ($\Leftarrow$) Suppose $\langle F(x^*), x - x^* \rangle \ge 0$ for all $x \in K$. Multiplying by $-1$ gives $\langle -F(x^*), x - x^* \rangle \le 0$ for all $x \in K$. By Definition 4.2, this means $-F(x^*) \in N_K(x^*)$. Applying Moreau's Decomposition (Theorem 4.1), $P_{N_K(x^*)}(-F(x^*)) = -F(x^*)$, so:
+   $$\Pi_K\bigl(x^*, -F(x^*)\bigr) = -F(x^*) - (-F(x^*)) = 0$$
+2. ($\Rightarrow$) Conversely, if $\Pi_K(x^*, -F(x^*)) = 0$, then $-F(x^*) = P_{N_K(x^*)}(-F(x^*)) \in N_K(x^*)$, which by definition implies $\langle -F(x^*), x - x^* \rangle \le 0$, or $\langle F(x^*), x - x^* \rangle \ge 0$ for all $x \in K$. $\blacksquare$
+
+### Theorem 4.3: Continuous CBF Convergence to Discontinuous PDS
+As the class-$\mathcal{K}$ gain parameter $\alpha \to \infty$, the smooth trajectories generated by the Control Barrier Function quadratic program converge uniformly on compact time intervals to the discontinuous boundary-sliding trajectories of the Projected Dynamical System $\dot{x} = \Pi_S(x, f(x))$.
+
+---
+
+## 5. Worked Example: Gradient Descent on a Bounded Interval
+Consider $K = [0, 10] \subset \mathbb{R}$ and distortion energy $E(x) = \frac{1}{2}(x - 14)^2$, so the unconstrained gradient descent vector field is $-F(x) = -\nabla E(x) = -(x - 14) = 14 - x$.
+* At $x = 6 \in \operatorname{int}(K)$: $N_K(6) = \{0\}$, so $\dot{x} = 14 - 6 = +8$ (moves unimpeded toward $10$).
+* At $x = 10 \in \partial K$: The unconstrained velocity is $-F(10) = +4 > 0$, pointing outside $[0, 10]$. The normal cone at the upper boundary is $N_K(10) = [0, +\infty)$. Thus $P_{N_K(10)}(+4) = +4$, and:
+  $$\dot{x}(t) = \Pi_K(10, +4) = 4 - 4 = 0$$
+* **Variational Inequality Check:** At $x^* = 10$, $F(10) = 10 - 14 = -4$. For every $x \in [0, 10]$, $(x - 10) \le 0$, so:
+  $$\bigl\langle F(10), x - 10 \bigr\rangle = (-4)(x - 10) \ge 0$$
+  confirming $x^* = 10$ is a constrained equilibrium even though $\nabla E(10) \neq 0$.
+
+---
+
+## 6. Problem Set 4
+
+### Analytical Problems
+1. **2D Box Projection:** Let $K = [0, 5] \times [0, 5] \subset \mathbb{R}^2$. At the corner point $x = (5, 5)$, write out the exact set definitions for the Normal Cone $N_K(5, 5)$ and Tangent Cone $T_K(5, 5)$. Compute $\Pi_K((5, 5), v)$ for $v = (3, -2)$ and for $v = (4, 1)$.
+2. **Variational Inequality Equilibrium:** Let $K = \{x \in \mathbb{R}^2 \mid x_1 + x_2 \le 4, \; x_1 \ge 0, \; x_2 \ge 0\}$ and $E(x) = \frac{1}{2}\bigl((x_1 - 3)^2 + (x_2 - 3)^2\bigr)$. Use Theorem 4.2 to find the unique constrained stationary point $x^* \in K$ of $\dot{x} = \Pi_K(x, -\nabla E(x))$.
+3. **Control Barrier Function Design:** Let the safe disk of radius $R = 2$ be defined by $h(x_1, x_2) = 4 - x_1^2 - x_2^2 \ge 0$ with linear class-$\mathcal{K}$ function $\alpha(h) = 2h$. At the boundary point $x = (2, 0)$, write out the exact linear inequality constraint that $\dot{h}(x) \ge -\alpha(h(x))$ imposes on the velocity vector $\dot{x} = (\dot{x}_1, \dot{x}_2)$.
