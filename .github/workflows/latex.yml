@@ -8,6 +8,10 @@ on:
       - '.github/workflows/latex.yml'
   workflow_dispatch:
 
+concurrency:
+  group: latex-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   compile-latex:
     runs-on: ubuntu-latest
@@ -15,6 +19,8 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+        with:
+          ref: main
 
       - name: Compile PAPER_01_PREPRINT.tex to PDF
         uses: xu-cheng/latex-action@v3
