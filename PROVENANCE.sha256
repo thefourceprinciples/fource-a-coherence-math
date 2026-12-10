@@ -1,4 +1,4 @@
-2c9f3b305912d9f8e75fd84f403797f30090438b0533c81f1ffdecd529ecea5c  ./CITATION.cff
+ccbc0ec6ec25f3953d540532bf0be8b7a0c0c87b411beecc45a4b6156b274541  ./CITATION.cff
 3972dc9744f6499f0f9b2dbf76696f2ae7ad8af9b23dde66d6af86c9dfb36986  ./LICENSE
 2b726ebabf9b347116be3d936a7d624b04a06ad5b335315e92aa24427e6c88ef  ./README.md
 34e0d21b13c50f307721e36904a934a18a79ea607a79a85e0379f28865d79aab  ./curriculum/module_01_basins.md
@@ -31,13 +31,13 @@ f9b6e18c0ebd18afac88358b25b80150e183808295a2c2e3bbfb40f0be87794d  ./src/coherenc
 0cd232f5b14527a787bbb39a72c24ad0da703c051a1e8023ba2fae49ad8aafa5  ./src/coherence_math.egg-info/requires.txt
 035d2f9e62d5b4910903207eac3b03e69032d718a10681a30e18657b86825d8e  ./src/coherence_math.egg-info/top_level.txt
 5c26df862d09eff266c49272d1b41ab8d8699d3cdb4b5b2b04e2fe50cf158309  ./src/coherence_math/__init__.py
-73ae78a6bd75e683db4a0528be21cd5c760d529da93041eff3fa66a518902be3  ./src/coherence_math/__pycache__/__init__.cpython-311.pyc
-2dfea66c701690236bac3524d8dc1ac3c70f48e3ae6e6e026b2e67efd9915843  ./src/coherence_math/__pycache__/benchmarks.cpython-311.pyc
-e8aa0e173b15ecca85a4ec3a602edaaa8661f794a1d1d19d6ae1b2092cf01a7d  ./src/coherence_math/__pycache__/dynamics.cpython-311.pyc
-05837597a337a0fa6d8e00b4dada6074a57dcb54214c75b28432caad2aa11d3a  ./src/coherence_math/__pycache__/kernel.cpython-311.pyc
-b96e7f41a82646512b51e510351f5b5424280888232086700a5dc38978972191  ./src/coherence_math/__pycache__/ledger.cpython-311.pyc
-22b2441275b897da05a9df72fed75f707c353a708cce12b6d78bd1ef4f5b6e42  ./src/coherence_math/__pycache__/sheaf.cpython-311.pyc
-852e281634721dc2275737472d1c9348b8d51d798e168b8293cbc58d022c7259  ./src/coherence_math/__pycache__/tropical.cpython-311.pyc
+9501419606adb7d6a14b429e79f44ee78a1b5b1aa8e8b85a76d1ba84df149b5d  ./src/coherence_math/__pycache__/__init__.cpython-311.pyc
+2001d31309db1a23e58b73c05979f19da34df826c4f0b4f617b2636e291ad6ed  ./src/coherence_math/__pycache__/benchmarks.cpython-311.pyc
+8f9140305071541cbc0d86d17cca0b94fea692ff4feb76e9dc60e153be02a377  ./src/coherence_math/__pycache__/dynamics.cpython-311.pyc
+937f79ed32eacd0cd52625d6c1e604bd469adcb69c517b566d5c9f3e12ff8a89  ./src/coherence_math/__pycache__/kernel.cpython-311.pyc
+50365089b5263c5fdaa20833f03cf97869e7414f647608df7a3687a0159c8ace  ./src/coherence_math/__pycache__/ledger.cpython-311.pyc
+3209c7e74b25f992116e79ce17d8044500e9a0351ff3de2fd1953f109a62b11b  ./src/coherence_math/__pycache__/sheaf.cpython-311.pyc
+53967e5bb08d79560a42669196da118453a7c5d3bd25a39c77b47f26ae43bc1b  ./src/coherence_math/__pycache__/tropical.cpython-311.pyc
 899f352dd210eac958056489448168f3320d58c12cfe3358faaa5c8f94c8ad1c  ./src/coherence_math/benchmarks.py
 4b9fe1a1b95a382526a7ccc070db1c312cc98e21d2b11ba62a2bd5908dd110be  ./src/coherence_math/dynamics.py
 fc2a66df87d0c6134517b099768cff7a9a4ea94dd4890285faf0b9d6a454710f  ./src/coherence_math/kernel.py
