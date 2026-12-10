@@ -1,5 +1,14 @@
 """Coherence Mathematics (Fource-A) Core Package."""
 
+from .dynamics import (
+    ControlBarrierFilter,
+    ConvexConstraintSet,
+    EuclideanBall,
+    HalfSpace,
+    HyperBox,
+    integrate_pds,
+    is_variational_equilibrium,
+)
 from .kernel import (
     CoherenceAlgebra,
     PhaseCarrier,
@@ -26,6 +35,11 @@ from .tropical import (
 __all__ = [
     "INF",
     "CoherenceAlgebra",
+    "ControlBarrierFilter",
+    "ConvexConstraintSet",
+    "EuclideanBall",
+    "HalfSpace",
+    "HyperBox",
     "PhaseCarrier",
     "SufficientPhaseState",
     "associativity_audit_1d",
@@ -34,6 +48,8 @@ __all__ = [
     "coherence_to_distortion",
     "distortion_to_coherence",
     "fuse_phase_carriers",
+    "integrate_pds",
+    "is_variational_equilibrium",
     "tropical_add",
     "tropical_closure",
     "tropical_identity_matrix",
