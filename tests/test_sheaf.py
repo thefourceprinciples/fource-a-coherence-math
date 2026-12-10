@@ -84,10 +84,12 @@ def test_sheaf_quarantines_illegal_layer_mixing() -> None:
 def test_stack_descent_triple_overlap_cocycle() -> None:
     """Verifies φ_{jk}(φ_{ij}(x)) == φ_{ik}(x) vs. nontrivial cocycle obstruction Ω_{ijk}."""
     overlaps = {
+    overlaps = {
         ("U1", "U2"):,
         ("U2", "U3"):,
         ("U1", "U3"):,
     }
+
 
     # Consistent gauge shifts: +2 then +3 equals +5
     consistent_transitions = {
