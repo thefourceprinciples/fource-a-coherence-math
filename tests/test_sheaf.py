@@ -1,7 +1,7 @@
 """Verification & Falsification Suite for coherence_math.sheaf (Modules 6-7).
 
 Validates:
-1. Graded FourceMorphism preservation checks (feasibility, basin, and quotient homomorphism).
+1. Graded FourceMorphism preservation checks (feasibility, coherence, basin, and quotient homomorphism).
 2. Sheaf gluing when local sections agree on overlaps vs. ObstructionLedger logging on conflict.
 3. Layer-discipline quarantine preventing illegal gluing between symbolic and evidence patches.
 4. Stack descent triple-overlap cocycle Ω_{ijk} closure and obstruction detection.
@@ -84,12 +84,10 @@ def test_sheaf_quarantines_illegal_layer_mixing() -> None:
 def test_stack_descent_triple_overlap_cocycle() -> None:
     """Verifies φ_{jk}(φ_{ij}(x)) == φ_{ik}(x) vs. nontrivial cocycle obstruction Ω_{ijk}."""
     overlaps = {
-    overlaps = {
-        ("U1", "U2"):,
-        ("U2", "U3"):,
-        ("U1", "U3"):,
+        ("U1", "U2"): (0, 1),
+        ("U2", "U3"): (0, 1),
+        ("U1", "U3"): (0, 1),
     }
-
 
     # Consistent gauge shifts: +2 then +3 equals +5
     consistent_transitions = {
