@@ -18,18 +18,7 @@ B = TypeVar("B", bound=Hashable)
 
 @dataclass(frozen=True)
 class CoherenceAlgebra(Generic[T, B]):
-    """A constraint-indexed coherence algebra F = (X, C, K, m, Π_K, R_K, b, τ).
-
-    Attributes:
-        coherence: Functional C: X -> [0, 1] measuring internal coherence.
-        is_feasible: Predicate defining the admissible constraint region A_K ⊆ X.
-        couple: Raw unconstrained coupling m(x, y) (historical notation: x ⊗ y).
-        project: Selector Π_K mapping raw states into the admissible region A_K.
-        stabilize: Flow R_K settling projected states into local attractors.
-        basin_label: Classifier b: X -> B assigning states to coherent identity basins.
-        tau: Compatibility threshold τ in (0, 1].
-        epsilon: Regularization constant ε > 0 for distortion energy E(x) = -log(C(x) + ε).
-    """
+    """A constraint-indexed coherence algebra F = (X, C, K, m, Π_K, R_K, b, τ)."""
 
     coherence: Callable[[T], float]
     is_feasible: Callable[[T], bool]
@@ -69,7 +58,7 @@ class CoherenceAlgebra(Generic[T, B]):
         samples = list(basin_samples)
         if not samples:
             raise ValueError("Cannot compute co-center of an empty basin.")
-        return min(samples, key=lambda x: self.distortion_energy(self.settle(x)))
+        return min(samples, key=lambda x: self.distortion_energy(self.project(x)))
 
     def is_identity(self, e_k: T, domain_samples: Iterable[T]) -> bool:
         """Verify whether e_k acts as a basin identity (x ★_K e_k ~_K x) over samples."""
@@ -84,20 +73,13 @@ class CoherenceAlgebra(Generic[T, B]):
         """Verify whether y is a basin recovery inverse of x (x ★_K y ~_K e_K)."""
         recovered = self.star(x, y)
         return self.basin_equivalent(recovered, e_k)
-
-
 def clipped_addition_algebra(
     low: float = 0.0,
     high: float = 10.0,
     attractors: Sequence[float] | None = None,
     tau: float = 0.8,
 ) -> CoherenceAlgebra[float, float]:
-    """Construct the canonical 1D clipped-addition Fource-A toy model.
-
-    If `attractors` is provided (e.g., [0.0, 5.0, 10.0]), stabilization snaps
-    projected states to the nearest attractor, forming discrete coherence basins.
-    Otherwise, stabilization is the identity map R_K(x) = x.
-    """
+    """Construct the canonical 1D clipped-addition Fource-A toy model."""
     if low >= high:
         raise ValueError("Constraint lower bound must be strictly less than upper bound.")
 
@@ -105,9 +87,8 @@ def clipped_addition_algebra(
     half_span = 0.5 * (high - low)
 
     def coherence(x: float) -> float:
-        if x < low or x > high:
+        if not (low <= x <= high):
             return 0.0
-        # Highest coherence at the center of the feasible interval, tapering to 0.5 at boundaries
         dist_ratio = abs(x - mid) / half_span
         return max(0.0, 1.0 - 0.5 * dist_ratio)
 
@@ -181,11 +162,6 @@ def associativity_audit_1d(
     }
 
 
-# ---------------------------------------------------------------------------
-# Phase & Carrier Algebra (PFA): Sufficient-Statistic Monoid Restoration
-# ---------------------------------------------------------------------------
-
-
 @dataclass(frozen=True)
 class PhaseCarrier:
     """Complex amplitude carrier z_k = A_k * exp(i * phi_k)."""
@@ -208,11 +184,7 @@ class PhaseCarrier:
 
 @dataclass(frozen=True)
 class SufficientPhaseState:
-    """Augmented sufficient-statistic state s = (n, L, A, Φ).
-
-    Restores associativity and commutativity (forming a commutative monoid under ⊞)
-    by retaining group phase statistics prior to Kuramoto order-parameter finalization.
-    """
+    """Augmented sufficient-statistic state s = (n, L, A, Φ)."""
 
     count: int
     phase_vector_sum: complex
