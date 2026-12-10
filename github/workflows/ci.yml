@@ -31,6 +31,10 @@ jobs:
         run: |
           if [ -d tests ]; then pytest; else echo "No tests directory yet."; fi
 
+      - name: Run Capstone Demo (algebra_vs_fource.py)
+        run: |
+          if [ -f examples/algebra_vs_fource.py ]; then python examples/algebra_vs_fource.py; else echo "No capstone demo yet."; fi
+
       - name: Generate and commit SHA-256 Provenance Manifest
         run: |
           find . -maxdepth 4 -not -path '*/.*' -not -name 'PROVENANCE.sha256' -type f | sort | xargs sha256sum > PROVENANCE.sha256
