@@ -371,3 +371,86 @@ def run_benchmark_b4_sheaf_sensor_cover() -> dict[str, object]:
         "isolated_healthy_count": len(healthy_patches),
         "recovered_status": recovered_descent.status,
     }
+# ---------------------------------------------------------------------------
+# Benchmark B5: Stochastic Bernoulli Turnover Sweep (Finite Paired Effect Size)
+# ---------------------------------------------------------------------------
+
+def run_benchmark_b5_stochastic_kuramoto(
+    n_oscillators: int = 32,
+    steps: int = 100,
+    p_replace: float = 0.045,
+    coupling_strong: float = 6.5,
+    coupling_weak: float = 0.1,
+    trials: int = 16,
+    base_seed: int = 202900,
+) -> BenchmarkSummary:
+    """Evaluate P_R vs. P_const under stochastic Bernoulli node turnover (finite sd > 0)."""
+    alg = clipped_addition_algebra(low=0.0, high=1.0, attractors=[0.0, 0.5, 1.0])
+    pr_strong_list: list[float] = []
+    pr_weak_list: list[float] = []
+    p_const_list: list[float] = []
+    paired_diffs: list[float] = []
+    decoupled_trials = 0
+    dt = 0.2
+
+    def simulate(kappa: float, seed: int) -> tuple[list[float], float, float]:
+        rng = random.Random(seed)
+        phases = [rng.uniform(-0.1, 0.1) for _ in range(n_oscillators)]
+        omegas = [rng.gauss(0.0, 0.15) for _ in range(n_oscillators)]
+        original_ids = set(range(n_oscillators))
+        next_id = n_oscillators
+        active_ids = list(range(n_oscillators))
+        order_series: list[float] = []
+        overlap_series: list[float] = []
+
+        for _ in range(steps):
+            new_phases: list[float] = []
+            for i in range(n_oscillators):
+                interaction = sum(math.sin(phases[j] - phases[i]) for j in range(n_oscillators))
+                dtheta = omegas[i] + (kappa / n_oscillators) * interaction
+                new_phases.append((phases[i] + dt * dtheta) % (2.0 * math.pi))
+            phases = new_phases
+
+            # Independent Bernoulli replacement per oscillator per step
+            for idx in range(n_oscillators):
+                if not (rng.random() >= p_replace):
+                    phases[idx] = rng.uniform(0.0, 2.0 * math.pi)
+                    omegas[idx] = rng.gauss(0.0, 0.15)
+                    active_ids[idx] = next_id
+                    next_id += 1
+
+            r = abs(sum(cmath.rect(1.0, phi) for phi in phases)) / n_oscillators
+            order_series.append(r)
+            overlap_series.append(len(original_ids & set(active_ids)) / n_oscillators)
+
+        final_overlap = len(original_ids & set(active_ids)) / n_oscillators
+        turnover_frac = 1.0 - final_overlap
+        mean_p_const = sum(overlap_series) / len(overlap_series)
+        return order_series, turnover_frac, mean_p_const
+
+    turnovers: list[float] = []
+    for t in range(trials):
+        s_strong, turn, p_const_i = simulate(coupling_strong, base_seed + t)
+        s_weak, _, _ = simulate(coupling_weak, base_seed + 1000 + t)
+        pr_i = relational_persistence(s_strong, 1.0, alg)
+        pr_w = relational_persistence(s_weak, 1.0, alg)
+
+        pr_strong_list.append(pr_i)
+        pr_weak_list.append(pr_w)
+        p_const_list.append(p_const_i)
+        paired_diffs.append(pr_i - p_const_i)
+        turnovers.append(turn)
+        if turn >= 0.95 and pr_i >= 0.85:
+            decoupled_trials += 1
+
+    return BenchmarkSummary(
+        benchmark_id="B5-Stochastic-Kuramoto-Turnover",
+        mean_pr_coherent=sum(pr_strong_list) / len(pr_strong_list),
+        mean_pr_null_or_broken=sum(pr_weak_list) / len(pr_weak_list),
+        cohens_d=cohens_d(pr_strong_list, pr_weak_list),
+        constituent_turnover_fraction=sum(turnovers) / len(turnovers),
+        mean_p_const_coherent=sum(p_const_list) / len(p_const_list),
+        mean_paired_diff=sum(paired_diffs) / len(paired_diffs),
+        paired_cohens_d=paired_effect_size(paired_diffs),
+        decoupling_rate=decoupled_trials / trials,
+    )
