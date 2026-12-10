@@ -17,10 +17,14 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-        with:
-          ref: main
+      - name: Checkout SHA-256 repository
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          git init --object-format=sha256
+          git remote add origin "https://x-access-token:${GH_TOKEN}@https://github.com{{ github.repository }}.git"
+          git fetch --depth=1 origin main
+          git checkout -b main FETCH_HEAD
 
       - name: Compile PAPER_01_PREPRINT.tex to PDF
         uses: xu-cheng/latex-action@v3
