@@ -7,7 +7,7 @@
     <img src="https://shields.io" alt="CI &amp; Provenance" />
   </a>
   <a href="actions/workflows/latex.yml">
-    <img src="https://shields.io" alt="Paper I &amp; II LaTeX PDFs" />
+    <img src="https://shields.io" alt="Papers I-III LaTeX PDFs" />
   </a>
   <a href="LICENSE">
     <img src="https://shields.io" alt="License: AGPL v3" />
@@ -37,9 +37,11 @@ $$x \star_K y = R_K\!\left(\Pi_K(m(x, y))\right)$$
 ### 1. Academic Preprints, Benchmarks & Falsification Protocol
 * <a href="paper/PAPER_01_PREPRINT.tex"><code>paper/PAPER_01_PREPRINT.tex</code></a> &mdash; <strong>Paper I:</strong> <em>Constrained Relational Persistence: Toward an Operational Algebra of Structural Survival Under Transformation</em> (auto-compiled to PDF via GitHub Actions).
 * <a href="paper/PAPER_02_PREPRINT.tex"><code>paper/PAPER_02_PREPRINT.tex</code></a> &mdash; <strong>Paper II:</strong> <em>Cross-Domain Benchmarks of Constrained Relational Persistence Across Dynamical, Network, and Cellular Systems</em> (auto-compiled to PDF via GitHub Actions).
+* <a href="paper/PAPER_03_PREPRINT.tex"><code>paper/PAPER_03_PREPRINT.tex</code></a> &mdash; <strong>Paper III:</strong> <em>Epistemic Invariance vs. Ontic Structural Realism: Bounding Ontology Under Constrained Relational Persistence</em> (auto-compiled to PDF via GitHub Actions).
 * <a href="docs/PAPER_02_BENCHMARKS.md"><code>docs/PAPER_02_BENCHMARKS.md</code></a> &mdash; OSF Preregistration Protocol, null-reconstruction controls ($H_0$), and turnover horizon notes.
 * <a href="docs/CALIBRATION_AUDIT_LOG.md"><code>docs/CALIBRATION_AUDIT_LOG.md</code></a> &mdash; Transparent fail-state and parameter calibration log (<strong>CAL-01&ndash;CAL-05</strong>).
 * <a href="docs/FOURCE_KILL_BOX.md"><code>docs/FOURCE_KILL_BOX.md</code></a> &mdash; Explicit falsification criteria (<strong>F1&ndash;F6</strong>) and AI collaboration / SAR controls.
+* <a href="docs/RELEASE_CHECKLIST.md"><code>docs/RELEASE_CHECKLIST.md</code></a> &mdash; Zenodo DOI minting, OSF registration, and arXiv submission guide.
 * <a href="CITATION.cff"><code>CITATION.cff</code></a> &mdash; Machine-readable APA and BibTeX citation metadata.
 
 ### 2. College Curriculum (<code>MATH 240: Foundations of Coherence Mathematics</code>)
