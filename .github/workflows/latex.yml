@@ -1,0 +1,30 @@
+name: Build Paper I Preprint PDF
+
+on:
+  push:
+    branches: [ main ]
+    paths:
+      - 'paper/**'
+      - '.github/workflows/latex.yml'
+  workflow_dispatch:
+
+jobs:
+  compile-latex:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Compile PAPER_01_PREPRINT.tex to PDF
+        uses: xu-cheng/latex-action@v3
+        with:
+          root_file: paper/PAPER_01_PREPRINT.tex
+          args: -pdf -interaction=nonstopmode -halt-on-error
+
+      - name: Upload compiled PDF artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: PAPER_01_PREPRINT_PDF
+          path: paper/PAPER_01_PREPRINT.pdf
+          retention-days: 90
