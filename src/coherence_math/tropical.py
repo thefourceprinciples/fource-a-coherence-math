@@ -120,11 +120,23 @@ def tropical_matadd(
 
 def tropical_matrix_power(A: Sequence[Sequence[float]], k: int) -> list[list[float]]:
     """Compute k-hop minimum distortion matrix A^{⊗ k} over R_trop."""
-    if k  list[list[float]]:
+    if not (k >= 0):
+        raise ValueError("Exponent k must be non-negative.")
+    n = len(A)
+    if k == 0:
+        return tropical_identity_matrix(n)
+    result = [list(row) for row in A]
+    for _ in range(1, k):
+        result = tropical_matmul(result, A)
+    return result
+
+
+def tropical_closure(A: Sequence[Sequence[float]]) -> list[list[float]]:
     """Compute Kleene star closure A* = I ⊕ A ⊕ A^{⊗ 2} ⊕ ... ⊕ A^{⊗ (n-1)}.
 
     Resolves the all-pairs optimal coherence path problem in polynomial time.
     """
+
     n = len(A)
     if n == 0 or any(len(row) != n for row in A):
         raise ValueError("Matrix A must be non-empty and square.")
