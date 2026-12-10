@@ -3,19 +3,19 @@
 **Constrained Relational Persistence, Basin Equivalence, and Typed Claim Verification (Fource-A Curriculum & Engine)**
 
 <p>
-  <a href="https://github.com">
-    <img src="https://github.com" alt="CI &amp; Provenance" />
+  <a href="actions/workflows/ci.yml">
+    <img src="https://shields.io" alt="CI &amp; Provenance" />
   </a>
-  <a href="https://github.com">
-    <img src="https://github.com" alt="Paper I LaTeX PDF" />
+  <a href="actions/workflows/latex.yml">
+    <img src="https://shields.io" alt="Paper I &amp; II LaTeX PDFs" />
   </a>
-  <a href="https://gnu.org">
+  <a href="LICENSE">
     <img src="https://shields.io" alt="License: AGPL v3" />
   </a>
 </p>
 
 <blockquote>
-  <strong><a href="https://github.io">Launch Interactive Browser Playground (GitHub Pages)</a></strong> &mdash; Test constrained operator clipping (&star;<sub>K</sub>), tropical min-plus shortest paths (A*), and sheaf overlap obstruction gluing live in your browser.
+  <strong>Live Interactive Playground:</strong> Visit <code>thefourceprinciples.github.io/fource-a-coherence-math/</code> to test constrained operator clipping (&star;<sub>K</sub>), tropical min-plus shortest paths (A*), and sheaf overlap obstruction gluing live in your browser.
 </blockquote>
 
 ---
@@ -34,9 +34,12 @@ $$x \star_K y = R_K\!\left(\Pi_K(m(x, y))\right)$$
 
 ## Repository Map
 
-### 1. Academic Preprint & Falsification Protocol
-* <a href="paper/PAPER_01_PREPRINT.tex"><code>paper/PAPER_01_PREPRINT.tex</code></a> &mdash; Publication-ready LaTeX manuscript: <em>Constrained Relational Persistence: Toward an Operational Algebra of Structural Survival Under Transformation</em> (automatically compiled to PDF via GitHub Actions).
-* <a href="docs/FOURCE_KILL_BOX.md"><code>docs/FOURCE_KILL_BOX.md</code></a> &mdash; Explicit falsification criteria (<strong>F1&ndash;F6</strong>), OSF preregistration checklist, and AI collaboration / SAR controls.
+### 1. Academic Preprints, Benchmarks & Falsification Protocol
+* <a href="paper/PAPER_01_PREPRINT.tex"><code>paper/PAPER_01_PREPRINT.tex</code></a> &mdash; <strong>Paper I:</strong> <em>Constrained Relational Persistence: Toward an Operational Algebra of Structural Survival Under Transformation</em> (auto-compiled to PDF via GitHub Actions).
+* <a href="paper/PAPER_02_PREPRINT.tex"><code>paper/PAPER_02_PREPRINT.tex</code></a> &mdash; <strong>Paper II:</strong> <em>Cross-Domain Benchmarks of Constrained Relational Persistence Across Dynamical, Network, and Cellular Systems</em> (auto-compiled to PDF via GitHub Actions).
+* <a href="docs/PAPER_02_BENCHMARKS.md"><code>docs/PAPER_02_BENCHMARKS.md</code></a> &mdash; OSF Preregistration Protocol, null-reconstruction controls ($H_0$), and turnover horizon notes.
+* <a href="docs/CALIBRATION_AUDIT_LOG.md"><code>docs/CALIBRATION_AUDIT_LOG.md</code></a> &mdash; Transparent fail-state and parameter calibration log (<strong>CAL-01&ndash;CAL-05</strong>).
+* <a href="docs/FOURCE_KILL_BOX.md"><code>docs/FOURCE_KILL_BOX.md</code></a> &mdash; Explicit falsification criteria (<strong>F1&ndash;F6</strong>) and AI collaboration / SAR controls.
 * <a href="CITATION.cff"><code>CITATION.cff</code></a> &mdash; Machine-readable APA and BibTeX citation metadata.
 
 ### 2. College Curriculum (<code>MATH 240: Foundations of Coherence Mathematics</code>)
@@ -57,5 +60,6 @@ $$x \star_K y = R_K\!\left(\Pi_K(m(x, y))\right)$$
 * <strong><code>dynamics.py</code></strong> &mdash; Projected Dynamical Systems ($\dot{x} = \Pi_K(x, -\nabla E(x))$), Moreau cone decomposition, Variational Inequalities, and Control Barrier Functions (CBFs).
 * <strong><code>sheaf.py</code></strong> &mdash; Graded morphisms, &Ccaron;ech overlap gluing, stack triple-overlap cocycles (&Omega;<sub>ijk</sub>), <code>ObstructionLedger</code>, and Selmer cubic local-to-global audit.
 * <strong><code>ledger.py</code></strong> &mdash; Event-sourced SQLite Typed Claim Calculus enforcing the <strong>Non-Promotion Law</strong> with SHA-256 parent-hash chaining.
+* <strong><code>benchmarks.py</code></strong> &mdash; Cross-domain preregistered sweeps (Kuramoto turnover, dynamic graph replacement, Rule 110 glider CA, and bimodal sheaf cover).
 * <a href="examples/algebra_vs_fource.py"><code>examples/algebra_vs_fource.py</code></a> &mdash; Runnable capstone demonstration contrasting classical algebra against Fource-A.
 * <a href="PROVENANCE.sha256"><code>PROVENANCE.sha256</code></a> &mdash; Automated cryptographic checksum manifest updated on every commit.
