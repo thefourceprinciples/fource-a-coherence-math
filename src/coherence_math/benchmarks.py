@@ -18,7 +18,6 @@ from typing import Sequence
 from .kernel import CoherenceAlgebra, clipped_addition_algebra
 from .sheaf import CoverPatch, ObstructionLedger, evaluate_sheaf_descent
 
-
 @dataclass(frozen=True)
 class BenchmarkSummary:
     """Statistical outcome of a preregistered benchmark sweep (H_1 vs. H_0)."""
@@ -28,7 +27,6 @@ class BenchmarkSummary:
     mean_pr_null_or_broken: float
     cohens_d: float
     constituent_turnover_fraction: float
-
 
 def relational_persistence(
     trajectory_descriptors: Sequence[float],
@@ -52,7 +50,6 @@ def relational_persistence(
 
     return total / len(trajectory_descriptors)
 
-
 def cohens_d(sample_a: Sequence[float], sample_b: Sequence[float]) -> float:
     """Compute standardized effect size Cohen's d between two independent sample sets."""
     if not (len(sample_a) >= 2 and len(sample_b) >= 2):
@@ -66,8 +63,6 @@ def cohens_d(sample_a: Sequence[float], sample_b: Sequence[float]) -> float:
     if pooled_sd <= 1e-15:
         return 0.0 if abs(m1 - m2) <= 1e-15 else 10.0
     return (m1 - m2) / pooled_sd
-
-
 # ---------------------------------------------------------------------------
 # Benchmark B1: Kuramoto Oscillator Ensemble Under Node Replacement
 # ---------------------------------------------------------------------------
@@ -103,7 +98,6 @@ def run_benchmark_b1_kuramoto(
                 new_phases.append((phases[i] + dt * dtheta) % (2.0 * math.pi))
             phases = new_phases
 
-            # Deterministically cycle through every node twice over 64 steps -> 100% turnover
             victim_idx = step % n_oscillators
             phases[victim_idx] = rng.uniform(0.0, 2.0 * math.pi)
             omegas[victim_idx] = rng.gauss(0.0, 0.15)
@@ -132,7 +126,6 @@ def run_benchmark_b1_kuramoto(
         cohens_d=cohens_d(pr_strong_list, pr_weak_list),
         constituent_turnover_fraction=sum(turnovers) / len(turnovers),
     )
-
 
 # ---------------------------------------------------------------------------
 # Benchmark B2: Node-Replacing Dynamic Graph (Relational Degree-Assortativity)
@@ -210,8 +203,6 @@ def run_benchmark_b2_dynamic_graph(
         cohens_d=cohens_d(pr_coherent, pr_null),
         constituent_turnover_fraction=sum(turnovers) / len(turnovers),
     )
-
-
 # ---------------------------------------------------------------------------
 # Benchmark B3: 1D Cellular Automaton (Rule 110 Glider Motif Persistence)
 # ---------------------------------------------------------------------------
@@ -257,7 +248,7 @@ def run_benchmark_b3_cellular_automaton(
 
             transitions = sum(1 for i in range(width) if state[i] != state[(i + 1) % width])
             density = transitions / width
-                coherence = max(0.0, min(1.0, 1.0 - abs(density - 0.10) * 2.0))
+            coherence = max(0.0, min(1.0, 1.0 - abs(density - 0.10) * 2.0))
             motif_scores.append(coherence)
         return motif_scores
 
@@ -276,7 +267,6 @@ def run_benchmark_b3_cellular_automaton(
         cohens_d=cohens_d(pr_clean, pr_noisy),
         constituent_turnover_fraction=1.0,
     )
-
 
 # ---------------------------------------------------------------------------
 # Benchmark B4: Multi-Sensor Bimodal Sheaf Cover vs. Mean Aggregation
@@ -307,5 +297,3 @@ def run_benchmark_b4_sheaf_sensor_cover() -> dict[str, object]:
         "isolated_healthy_count": len(healthy_patches),
         "recovered_status": recovered_descent.status,
     }
-
-
