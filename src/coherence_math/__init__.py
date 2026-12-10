@@ -1,5 +1,14 @@
 """Coherence Mathematics (Fource-A) Core Package."""
 
+from .benchmarks import (
+    BenchmarkSummary,
+    cohens_d,
+    relational_persistence,
+    run_benchmark_b1_kuramoto,
+    run_benchmark_b2_dynamic_graph,
+    run_benchmark_b3_cellular_automaton,
+    run_benchmark_b4_sheaf_sensor_cover,
+)
 from .dynamics import (
     ControlBarrierFilter,
     ConvexConstraintSet,
@@ -53,6 +62,7 @@ from .tropical import (
 
 __all__ = [
     "INF",
+    "BenchmarkSummary",
     "CoherenceAlgebra",
     "ControlBarrierFilter",
     "ConvexConstraintSet",
@@ -74,6 +84,7 @@ __all__ = [
     "WorldModel",
     "associativity_audit_1d",
     "clipped_addition_algebra",
+    "cohens_d",
     "coherence_graph_to_tropical_matrix",
     "coherence_to_distortion",
     "distortion_to_coherence",
@@ -82,6 +93,11 @@ __all__ = [
     "fuse_phase_carriers",
     "integrate_pds",
     "is_variational_equilibrium",
+    "relational_persistence",
+    "run_benchmark_b1_kuramoto",
+    "run_benchmark_b2_dynamic_graph",
+    "run_benchmark_b3_cellular_automaton",
+    "run_benchmark_b4_sheaf_sensor_cover",
     "selmer_cubic_has_mod_p_solution",
     "sha256_digest",
     "tropical_add",
@@ -93,3 +109,4 @@ __all__ = [
     "tropical_mul",
     "weighted_geometric_coherence",
 ]
+
