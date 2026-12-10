@@ -1,6 +1,8 @@
-"""Preregistered Cross-Domain Benchmarks for Paper II (FR-FOURCE-BENCH-002).
+"""Preregistered Cross-Domain Benchmarks & Kill Box F1 Rival Audit (FR-FOURCE-BENCH-002).
 
-Implements the blind Relational Persistence functional P_R(S, T, C) and null controls (H_0):
+Implements the blind Relational Persistence functional P_R(S, T, C), null controls (H_0),
+and a head-to-head comparison against the classical Constituent Identity Baseline P_const
+to test Kill Box Criterion F1 (Redundancy Failure):
 1. B1: Kuramoto Oscillator Ensemble under continuous constituent turnover.
 2. B2: Node-Replacing Dynamic Graph preserving degree-distribution relational structure.
 3. B3: 1D Cellular Automaton (Rule 110 glider motif survival vs. bit-flip perturbation).
@@ -20,13 +22,16 @@ from .sheaf import CoverPatch, ObstructionLedger, evaluate_sheaf_descent
 
 @dataclass(frozen=True)
 class BenchmarkSummary:
-    """Statistical outcome of a preregistered benchmark sweep (H_1 vs. H_0)."""
+    """Statistical outcome of a preregistered benchmark sweep (H_1 vs. H_0 & Rival Baseline)."""
 
     benchmark_id: str
     mean_pr_coherent: float
     mean_pr_null_or_broken: float
     cohens_d: float
     constituent_turnover_fraction: float
+    rival_baseline_coherent: float = 0.0
+    rival_baseline_null: float = 0.0
+    rival_cohens_d: float = 0.0
 
 def relational_persistence(
     trajectory_descriptors: Sequence[float],
@@ -75,13 +80,15 @@ def run_benchmark_b1_kuramoto(
     trials: int = 12,
     base_seed: int = 202600,
 ) -> BenchmarkSummary:
-    """Evaluate relational phase-lock persistence despite 100% constituent node replacement."""
+    """Evaluate relational phase-lock persistence vs. classical constituent overlap baseline."""
     alg = clipped_addition_algebra(low=0.0, high=1.0, attractors=[0.0, 0.5, 1.0])
     pr_strong_list: list[float] = []
     pr_weak_list: list[float] = []
+    rival_strong_list: list[float] = []
+    rival_weak_list: list[float] = []
     dt = 0.2
 
-    def simulate(kappa: float, seed: int) -> tuple[list[float], float]:
+    def simulate(kappa: float, seed: int) -> tuple[list[float], float, float]:
         rng = random.Random(seed)
         phases = [rng.uniform(-0.1, 0.1) for _ in range(n_oscillators)]
         omegas = [rng.gauss(0.0, 0.15) for _ in range(n_oscillators)]
@@ -89,6 +96,7 @@ def run_benchmark_b1_kuramoto(
         next_id = n_oscillators
         active_ids = list(range(n_oscillators))
         order_series: list[float] = []
+        const_overlap_series: list[float] = []
 
         for step in range(steps):
             new_phases: list[float] = []
@@ -106,17 +114,21 @@ def run_benchmark_b1_kuramoto(
 
             r = abs(sum(cmath.rect(1.0, phi) for phi in phases)) / n_oscillators
             order_series.append(r)
+            const_overlap_series.append(len(original_ids & set(active_ids)) / n_oscillators)
 
         surviving_originals = len(original_ids & set(active_ids))
         turnover_frac = 1.0 - (surviving_originals / n_oscillators)
-        return order_series, turnover_frac
+        mean_rival = sum(const_overlap_series) / len(const_overlap_series)
+        return order_series, turnover_frac, mean_rival
 
     turnovers: list[float] = []
     for t in range(trials):
-        s_strong, turn = simulate(coupling_strong, base_seed + t)
-        s_weak, _ = simulate(coupling_weak, base_seed + 1000 + t)
+        s_strong, turn, riv_s = simulate(coupling_strong, base_seed + t)
+        s_weak, _, riv_w = simulate(coupling_weak, base_seed + 1000 + t)
         pr_strong_list.append(relational_persistence(s_strong, 1.0, alg))
         pr_weak_list.append(relational_persistence(s_weak, 1.0, alg))
+        rival_strong_list.append(riv_s)
+        rival_weak_list.append(riv_w)
         turnovers.append(turn)
 
     return BenchmarkSummary(
@@ -125,6 +137,9 @@ def run_benchmark_b1_kuramoto(
         mean_pr_null_or_broken=sum(pr_weak_list) / len(pr_weak_list),
         cohens_d=cohens_d(pr_strong_list, pr_weak_list),
         constituent_turnover_fraction=sum(turnovers) / len(turnovers),
+        rival_baseline_coherent=sum(rival_strong_list) / len(rival_strong_list),
+        rival_baseline_null=sum(rival_weak_list) / len(rival_weak_list),
+        rival_cohens_d=cohens_d(rival_strong_list, rival_weak_list),
     )
 
 # ---------------------------------------------------------------------------
@@ -139,12 +154,14 @@ def run_benchmark_b2_dynamic_graph(
     trials: int = 12,
     base_seed: int = 202700,
 ) -> BenchmarkSummary:
-    """Track survival of regular relational degree structure after 100% node replacement."""
+    """Track survival of regular relational degree structure vs. vertex overlap baseline."""
     alg = clipped_addition_algebra(low=0.0, high=1.0, attractors=[0.0, 0.5, 1.0])
     pr_coherent: list[float] = []
     pr_null: list[float] = []
+    rival_coherent: list[float] = []
+    rival_null: list[float] = []
 
-    def simulate(rewire_noise: float, seed: int) -> tuple[list[float], float]:
+    def simulate(rewire_noise: float, seed: int) -> tuple[list[float], float, float]:
         rng = random.Random(seed)
         adj: dict[int, set[int]] = {i: set() for i in range(n_nodes)}
         for i in range(n_nodes):
@@ -156,6 +173,7 @@ def run_benchmark_b2_dynamic_graph(
         original_nodes = set(adj.keys())
         next_node = n_nodes
         regularity_series: list[float] = []
+        vertex_overlap_series: list[float] = []
 
         for _ in range(steps):
             victim = min(adj.keys())
@@ -184,16 +202,20 @@ def run_benchmark_b2_dynamic_graph(
             degs = [len(nbrs) for nbrs in adj.values()]
             mean_dev = sum(abs(d - 4) for d in degs) / (4.0 * len(degs))
             regularity_series.append(max(0.0, min(1.0, 1.0 - mean_dev)))
+            vertex_overlap_series.append(len(original_nodes & set(adj.keys())) / n_nodes)
 
         turnover = 1.0 - (len(original_nodes & set(adj.keys())) / n_nodes)
-        return regularity_series, turnover
+        mean_rival = sum(vertex_overlap_series) / len(vertex_overlap_series)
+        return regularity_series, turnover, mean_rival
 
     turnovers: list[float] = []
     for t in range(trials):
-        s_coh, turn = simulate(noise_low, base_seed + t)
-        s_rnd, _ = simulate(noise_high, base_seed + 1000 + t)
+        s_coh, turn, riv_c = simulate(noise_low, base_seed + t)
+        s_rnd, _, riv_n = simulate(noise_high, base_seed + 1000 + t)
         pr_coherent.append(relational_persistence(s_coh, 1.0, alg))
         pr_null.append(relational_persistence(s_rnd, 1.0, alg))
+        rival_coherent.append(riv_c)
+        rival_null.append(riv_n)
         turnovers.append(turn)
 
     return BenchmarkSummary(
@@ -202,6 +224,9 @@ def run_benchmark_b2_dynamic_graph(
         mean_pr_null_or_broken=sum(pr_null) / len(pr_null),
         cohens_d=cohens_d(pr_coherent, pr_null),
         constituent_turnover_fraction=sum(turnovers) / len(turnovers),
+        rival_baseline_coherent=sum(rival_coherent) / len(rival_coherent),
+        rival_baseline_null=sum(rival_null) / len(rival_null),
+        rival_cohens_d=cohens_d(rival_coherent, rival_null),
     )
 # ---------------------------------------------------------------------------
 # Benchmark B3: 1D Cellular Automaton (Rule 110 Glider Motif Persistence)
@@ -215,7 +240,7 @@ def run_benchmark_b3_cellular_automaton(
     trials: int = 12,
     base_seed: int = 202800,
 ) -> BenchmarkSummary:
-    """Measure Rule 110 glider relational motif survival against bit-flip perturbation."""
+    """Measure Rule 110 glider relational motif survival vs. static cell-overlap baseline."""
     alg = clipped_addition_algebra(low=0.0, high=1.0, attractors=[0.0, 0.5, 1.0])
     rule110 = {
         (1, 1, 1): 0,
@@ -229,13 +254,15 @@ def run_benchmark_b3_cellular_automaton(
     }
     glider = [0, 0, 0, 1, 1, 1, 0, 1, 1, 0, 1, 1, 1, 0]
 
-    def simulate(flip_prob: float, seed: int) -> list[float]:
+    def simulate(flip_prob: float, seed: int) -> tuple[list[float], float]:
         rng = random.Random(seed)
-        state = [0] * width
+        initial_state = [0] * width
         for idx, bit in enumerate(glider):
-            state[idx % width] = bit
+            initial_state[idx % width] = bit
+        state = list(initial_state)
 
         motif_scores: list[float] = []
+        pointwise_scores: list[float] = []
         for _ in range(generations):
             nxt = [0] * width
             for i in range(width):
@@ -250,15 +277,24 @@ def run_benchmark_b3_cellular_automaton(
             density = transitions / width
             coherence = max(0.0, min(1.0, 1.0 - abs(density - 0.10) * 2.0))
             motif_scores.append(coherence)
-        return motif_scores
+
+            # Rival baseline: pointwise Hamming match against initial coordinates
+            hamming_match = sum(1 for a, b in zip(state, initial_state) if a == b) / width
+            pointwise_scores.append(hamming_match)
+
+        return motif_scores, sum(pointwise_scores) / len(pointwise_scores)
 
     pr_clean: list[float] = []
     pr_noisy: list[float] = []
+    riv_clean: list[float] = []
+    riv_noisy: list[float] = []
     for t in range(trials):
-        s_clean = simulate(noise_low, base_seed + t)
-        s_noisy = simulate(noise_high, base_seed + 1000 + t)
+        s_clean, rc = simulate(noise_low, base_seed + t)
+        s_noisy, rn = simulate(noise_high, base_seed + 1000 + t)
         pr_clean.append(relational_persistence(s_clean, 1.0, alg))
         pr_noisy.append(relational_persistence(s_noisy, 1.0, alg))
+        riv_clean.append(rc)
+        riv_noisy.append(rn)
 
     return BenchmarkSummary(
         benchmark_id="B3-Rule110-Glider-CA",
@@ -266,6 +302,9 @@ def run_benchmark_b3_cellular_automaton(
         mean_pr_null_or_broken=sum(pr_noisy) / len(pr_noisy),
         cohens_d=cohens_d(pr_clean, pr_noisy),
         constituent_turnover_fraction=1.0,
+        rival_baseline_coherent=sum(riv_clean) / len(riv_clean),
+        rival_baseline_null=sum(riv_noisy) / len(riv_noisy),
+        rival_cohens_d=cohens_d(riv_clean, riv_noisy),
     )
 
 # ---------------------------------------------------------------------------
