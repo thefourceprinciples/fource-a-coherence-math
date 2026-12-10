@@ -1,4 +1,4 @@
-name: Build Paper I Preprint PDF
+name: Build Paper I & II Preprint PDFs
 
 on:
   push:
@@ -36,9 +36,17 @@ jobs:
           root_file: paper/PAPER_01_PREPRINT.tex
           args: -pdf -interaction=nonstopmode -halt-on-error
 
-      - name: Upload compiled PDF artifact
+      - name: Compile PAPER_02_PREPRINT.tex to PDF
+        uses: xu-cheng/latex-action@v3
+        with:
+          root_file: paper/PAPER_02_PREPRINT.tex
+          args: -pdf -interaction=nonstopmode -halt-on-error
+
+      - name: Upload compiled Preprint PDFs
         uses: actions/upload-artifact@v4
         with:
-          name: PAPER_01_PREPRINT_PDF
-          path: paper/PAPER_01_PREPRINT.pdf
+          name: FOURCE_PREPRINT_PDFS
+          path: |
+            paper/PAPER_01_PREPRINT.pdf
+            paper/PAPER_02_PREPRINT.pdf
           retention-days: 90
