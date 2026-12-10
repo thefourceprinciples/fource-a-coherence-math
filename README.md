@@ -35,7 +35,7 @@ $$x \star_K y = R_K\!\left(\Pi_K(m(x, y))\right)$$
 * <a href="docs/RELEASE_CHECKLIST.md"><code>docs/RELEASE_CHECKLIST.md</code></a> &mdash; Zenodo DOI minting, OSF registration, and arXiv submission guide.
 * <a href="CITATION.cff"><code>CITATION.cff</code></a> &mdash; Machine-readable APA and BibTeX citation metadata.
 
-### 2. College Curriculum (<code>MATH 240: Foundations of Coherence Mathematics</code>)
+### 2. Self-Contained Reference Curriculum & Problem Sets (`MATH 240` Draft Syllabus)
 * <a href="curriculum/syllabus.md"><code>curriculum/syllabus.md</code></a> &mdash; Master syllabus &amp; side-by-side mapping against standard college algebra.
 * <a href="curriculum/module_01_basins.md">Module 1: From Pointwise Equality to Coherence Basins</a>
 * <a href="curriculum/module_02_operator_kernel.md">Module 2: The Constrained Operator Kernel (&star;<sub>K</sub>)</a>
