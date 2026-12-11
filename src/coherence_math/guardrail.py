@@ -21,7 +21,7 @@ class DraftClaim:
     statement: str
     stated_confidence: float
     evidence_carrier: str | None = None
-    source_world: WorldModel = WorldModel.WORLD_FOURCEA
+    source_world: WorldModel = WorldModel("WORLD_FOURCEA")
     target_type: str = "EmpiricalClaim"
 
 @dataclass(frozen=True)
