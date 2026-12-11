@@ -14,10 +14,11 @@ from .self_model import SelfCoherenceMonitor
 from .sheaf import ObstructionRecord
 
 
-def _default_guardrail_world(name: str = "WORLD-FOURCEA") -> WorldModel:
+def _default_guardrail_world(world_id: str = "WORLD-FOURCEA") -> WorldModel:
     """Construct a standard WorldModel instance matching ledger.py's signature."""
     return WorldModel(
-        name=name,
+        world_id=world_id,
+        name=world_id,
         validator=lambda _stmt, _ctx: True,
         allowed_types=frozenset({"Theorem", "EmpiricalClaim", "QuarantineObject"}),
         allowed_statuses=frozenset({"Verified", "Quarantined", "Active", "Draft"}),
