@@ -9,9 +9,10 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 
-from .ledger import FourceLedger, ValidationReport, ValidationVector, WorldModel
+from .ledger import FourceLedger, ValidationReport, ValidationVector
 from .self_model import SelfCoherenceMonitor
 from .sheaf import ObstructionRecord
+
 
 @dataclass(frozen=True)
 class DraftClaim:
@@ -21,8 +22,9 @@ class DraftClaim:
     statement: str
     stated_confidence: float
     evidence_carrier: str | None = None
-    source_world: WorldModel = WorldModel("WORLD_FOURCEA")
-    target_type: str = "EmpiricalClaim"
+    source_world: str = "WORLD-FOURCEA"
+    target_type: str = "Theorem"
+
 
 @dataclass(frozen=True)
 class GuardrailVerdict:
@@ -34,6 +36,7 @@ class GuardrailVerdict:
     assigned_type: str
     self_discrepancy: float
     reason: str
+
 
 @dataclass
 class CoherenceGuardrail:
@@ -71,10 +74,11 @@ class CoherenceGuardrail:
             ),
         )
 
+        world_model = self.ledger.worlds[draft.source_world]
         record = self.ledger.register_claim(
             claim_id=draft.claim_id,
             statement=draft.statement,
-            world=draft.source_world,
+            world=world_model,
             target_type=draft.target_type,
             context={"guardrail_step": self.step_counter},
             carrier=draft.evidence_carrier,
