@@ -48,9 +48,10 @@ jobs:
         run: |
           if [ -d tests ]; then pytest; else echo "No tests directory yet."; fi
 
-      - name: Run Capstone Demo (algebra_vs_fource.py)
+      - name: Run Capstone & AI Guardrail Demos
         run: |
-          if [ -f examples/algebra_vs_fource.py ]; then python examples/algebra_vs_fource.py; else echo "No capstone demo yet."; fi
+          if [ -f examples/algebra_vs_fource.py ]; then python examples/algebra_vs_fource.py; fi
+          if [ -f examples/ai_guardrail_demo.py ]; then python examples/ai_guardrail_demo.py; fi
 
       - name: Generate and commit SHA-256 Provenance Manifest
         run: |
