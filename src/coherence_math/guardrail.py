@@ -7,11 +7,24 @@ before they reach the end user.
 
 from __future__ import annotations
 
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, fields
 
 from .ledger import FourceLedger, ValidationReport, ValidationVector
 from .self_model import SelfCoherenceMonitor
 from .sheaf import ObstructionRecord
+
+
+def _make_passed_vector(note: str) -> ValidationVector:
+    """Construct a passed ValidationVector matching ledger.py's dataclass fields."""
+    kwargs: dict[str, object] = {}
+    for f in fields(ValidationVector):
+        if f.type in ("bool", bool):
+            kwargs[f.name] = True
+        elif f.type in ("float", float):
+            kwargs[f.name] = 1.0
+        else:
+            kwargs[f.name] = note
+    return ValidationVector(**kwargs)  # type: ignore[arg-type]
 
 
 @dataclass(frozen=True)
@@ -70,13 +83,7 @@ class CoherenceGuardrail:
 
         validation = (
             ValidationReport(
-                vectors=(
-                    ValidationVector(
-                        name="guardrail_carrier_and_self_coherence",
-                        passed=True,
-                        detail=reason_note,
-                    ),
-                ),
+                vectors=(_make_passed_vector(reason_note),),
                 notes=reason_note,
             )
             if is_valid
