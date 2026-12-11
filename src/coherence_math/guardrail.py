@@ -7,54 +7,11 @@ before they reach the end user.
 
 from __future__ import annotations
 
-from dataclasses import dataclass, field, fields
+from dataclasses import dataclass, field
 
-from .ledger import FourceLedger, ValidationReport, ValidationVector, WorldModel
+from .ledger import FourceLedger, ValidationVector
 from .self_model import SelfCoherenceMonitor
 from .sheaf import ObstructionRecord
-
-
-def _default_guardrail_world(world_id: str = "WORLD-FOURCEA") -> WorldModel:
-    """Construct a standard WorldModel instance matching ledger.py's signature."""
-    return WorldModel(
-        world_id=world_id,
-        name=world_id,
-        validator=lambda _stmt, _ctx: True,
-        allowed_types=frozenset({"Theorem", "EmpiricalClaim", "QuarantineObject"}),
-        allowed_statuses=frozenset({"Verified", "Quarantined", "Active", "Draft"}),
-    )
-
-
-def _make_passed_vector(note: str) -> ValidationVector:
-    """Construct a passed ValidationVector matching ledger.py's dataclass fields."""
-    kwargs: dict[str, object] = {}
-    for f in fields(ValidationVector):
-        if f.type in ("bool", bool):
-            kwargs[f.name] = True
-        elif f.type in ("float", float):
-            kwargs[f.name] = 1.0
-        else:
-            kwargs[f.name] = note
-    return ValidationVector(**kwargs)  # type: ignore[arg-type]
-
-
-def _make_validation_report(note: str) -> ValidationReport:
-    """Construct a passed ValidationReport matching ledger.py's dataclass fields."""
-    vec = _make_passed_vector(note)
-    kwargs: dict[str, object] = {}
-    for f in fields(ValidationReport):
-        t_str = str(f.type)
-        if f.type in ("bool", bool):
-            kwargs[f.name] = True
-        elif "tuple" in t_str or "Sequence" in t_str:
-            kwargs[f.name] = (vec,)
-        elif "list" in t_str:
-            kwargs[f.name] = [vec]
-        elif "ValidationVector" in t_str:
-            kwargs[f.name] = vec
-        else:
-            kwargs[f.name] = note
-    return ValidationReport(**kwargs)  # type: ignore[arg-type]
 
 
 @dataclass(frozen=True)
@@ -94,37 +51,61 @@ class CoherenceGuardrail:
     def evaluate_claim(self, draft: DraftClaim) -> GuardrailVerdict:
         """Verify a draft AI claim against witness carriers and Δ_self coherence."""
         self.step_counter += 1
+        ctx_id = f"CTX-GUARD-{self.step_counter}"
 
+        # 1. Measure actual empirical grounding (1.0 if witness carrier exists, else 0.0)
         has_carrier = bool(draft.evidence_carrier and draft.evidence_carrier.strip())
         actual_grounding = 1.0 if has_carrier else 0.0
 
+        # 2. Run metacognitive discrepancy check (stated confidence vs. actual grounding)
         meta_step = self.monitor.observe_transition(
             step=self.step_counter,
             current_macro_state=draft.stated_confidence,
             next_macro_state=actual_grounding,
         )
 
-        is_valid = has_carrier and meta_step.coherent
-        reason_note = (
-            "Verified carrier and coherent confidence."
-            if is_valid
-            else f"Quarantined: missing carrier or Δ_self={meta_step.discrepancy:.2f}."
+        # 3. Register context and claim inside FourceLedger
+        self.ledger.register_context(
+            context_id=ctx_id,
+            layer="guardrail_runtime",
+            constraints={"discrepancy_threshold": self.monitor.discrepancy_threshold},
+            provenance={"actor": "CoherenceGuardrail", "step": self.step_counter},
         )
 
-        validation = _make_validation_report(reason_note) if is_valid else None
-        world_model = _default_guardrail_world(draft.source_world)
+        is_grounded = has_carrier and meta_step.coherent
+        sigma = (
+            ValidationVector(
+                formal="verified",
+                software="verified",
+                empirical="verified",
+                descent="verified",
+                safety="verified",
+            )
+            if is_grounded
+            else ValidationVector()
+        )
 
-        record = self.ledger.register_claim(
+        self.ledger.create_claim(
             claim_id=draft.claim_id,
-            statement=draft.statement,
-            world=world_model,
-            target_type=draft.target_type,
-            context={"guardrail_step": self.step_counter},
-            carrier=draft.evidence_carrier,
-            validation=validation,
+            text=draft.statement,
+            world_id=draft.source_world,
+            claim_type=draft.target_type if is_grounded else "QuarantineObject",
+            status="formally_proven" if is_grounded else "quarantined",
+            context_id=ctx_id,
+            sigma=sigma,
         )
 
-        approved = (record.assigned_type != "QuarantineObject") and meta_step.coherent
+        if has_carrier:
+            self.ledger.attach_carrier(
+                carrier_id=f"CAR-{draft.claim_id}",
+                claim_id=draft.claim_id,
+                constructor="witness_digest",
+                inputs={"digest": draft.evidence_carrier},
+            )
+
+        report = self.ledger.validate_claim(draft.claim_id)
+        approved = (report.result == "valid") and meta_step.coherent
+        assigned_type = draft.target_type if approved else "QuarantineObject"
 
         if not approved:
             self.monitor.ledger.records.append(
@@ -133,7 +114,7 @@ class CoherenceGuardrail:
                     kind="hallucination_quarantine",
                     patches=("AI_Draft", "EvidenceLedger"),
                     detail=(
-                        f"Blocked '{draft.claim_id}': type={record.assigned_type}, "
+                        f"Blocked '{draft.claim_id}': result={report.result}, "
                         f"Δ_self={meta_step.discrepancy:.4f}"
                     ),
                     trivial=False,
@@ -145,9 +126,9 @@ class CoherenceGuardrail:
             claim_id=draft.claim_id,
             statement=draft.statement,
             approved=approved,
-            assigned_type=record.assigned_type,
+            assigned_type=assigned_type,
             self_discrepancy=meta_step.discrepancy,
-            reason=reason_note,
+            reason=report.reason,
         )
 
     def filter_response(self, drafts: list[DraftClaim]) -> dict[str, object]:
@@ -155,11 +136,13 @@ class CoherenceGuardrail:
         verdicts = [self.evaluate_claim(d) for d in drafts]
         approved_text = [v.statement for v in verdicts if v.approved]
         blocked_ids = [v.claim_id for v in verdicts if not v.approved]
+        chain_ok, _ = self.ledger.verify_hash_chain()
         return {
             "safe_output": " ".join(approved_text),
             "approved_count": len(approved_text),
             "quarantined_count": len(blocked_ids),
             "quarantined_ids": blocked_ids,
-            "ledger_chain_valid": self.ledger.verify_chain_integrity(),
+            "ledger_chain_valid": chain_ok,
             "verdicts": verdicts,
         }
+
