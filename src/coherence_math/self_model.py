@@ -18,6 +18,7 @@ from typing import Callable, Sequence
 from .kernel import CoherenceAlgebra, clipped_addition_algebra
 from .sheaf import ObstructionLedger, ObstructionRecord
 
+
 @dataclass(frozen=True)
 class SelfMonitoringStep:
     """Telemetry record for a single step of recursive self-observation."""
@@ -29,6 +30,7 @@ class SelfMonitoringStep:
     discrepancy: float
     settled_meta_basin: float
     coherent: bool
+
 
 @dataclass
 class SelfCoherenceMonitor:
@@ -51,24 +53,19 @@ class SelfCoherenceMonitor:
         transition_predictor: Callable[[float], float] | None = None,
     ) -> SelfMonitoringStep:
         """Evaluate one predict-and-verify metacognitive cycle."""
-        # 1. Compress current state into admissible self-model space
         s_hat_t = self.algebra.project(current_macro_state)
-
-        # 2. Predict next self-state and settle into expected basin
         raw_pred = transition_predictor(s_hat_t) if transition_predictor else s_hat_t
         s_pred_next = self.algebra.settle(raw_pred)
 
-        # 3. Compress actual next state and measure self-discrepancy Δ_self
         s_actual_next = self.algebra.project(next_macro_state)
         discrepancy = abs(s_pred_next - s_actual_next)
 
-        # 4. Settle self-coherence score (1.0 - discrepancy) into metacognitive basin
         meta_score = max(0.0, min(1.0, 1.0 - discrepancy))
         settled_meta = self.algebra.settle(meta_score)
         is_coherent = (discrepancy <= self.discrepancy_threshold) and (settled_meta >= 0.5)
 
         if not is_coherent:
-            self.ledger.record(
+            self.ledger.records.append(
                 ObstructionRecord(
                     obstruction_id=f"OBS-SELF-{step}",
                     kind="self_model_discrepancy",
