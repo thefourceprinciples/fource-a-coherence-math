@@ -75,6 +75,8 @@ class SelfCoherenceMonitor:
                         f"observed {s_actual_next:.4f} (Δ_self = {discrepancy:.4f} > "
                         f"{self.discrepancy_threshold:.4f})."
                     ),
+                    trivial=False,
+                    recommended_action="Halt autonomous promotion and recalibrate self-model.",
                 )
             )
 
