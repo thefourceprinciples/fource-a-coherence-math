@@ -3,11 +3,13 @@
 from .benchmarks import (
     BenchmarkSummary,
     cohens_d,
+    paired_effect_size,
     relational_persistence,
     run_benchmark_b1_kuramoto,
     run_benchmark_b2_dynamic_graph,
     run_benchmark_b3_cellular_automaton,
     run_benchmark_b4_sheaf_sensor_cover,
+    run_benchmark_b5_stochastic_kuramoto,
 )
 from .dynamics import (
     ControlBarrierFilter,
@@ -17,6 +19,11 @@ from .dynamics import (
     HyperBox,
     integrate_pds,
     is_variational_equilibrium,
+)
+from .guardrail import (
+    CoherenceGuardrail,
+    DraftClaim,
+    GuardrailVerdict,
 )
 from .kernel import (
     CoherenceAlgebra,
@@ -33,6 +40,10 @@ from .ledger import (
     ValidationVector,
     WorldModel,
     sha256_digest,
+)
+from .self_model import (
+    SelfCoherenceMonitor,
+    SelfMonitoringStep,
 )
 from .sheaf import (
     CoverPatch,
@@ -64,18 +75,23 @@ __all__ = [
     "INF",
     "BenchmarkSummary",
     "CoherenceAlgebra",
+    "CoherenceGuardrail",
     "ControlBarrierFilter",
     "ConvexConstraintSet",
     "CoverPatch",
+    "DraftClaim",
     "EuclideanBall",
     "FourceLedger",
     "FourceMorphism",
+    "GuardrailVerdict",
     "HalfSpace",
     "HyperBox",
     "ObstructionLedger",
     "ObstructionRecord",
     "PhaseCarrier",
     "PromotionMorphism",
+    "SelfCoherenceMonitor",
+    "SelfMonitoringStep",
     "SheafDescentResult",
     "StackDescentResult",
     "SufficientPhaseState",
@@ -93,11 +109,13 @@ __all__ = [
     "fuse_phase_carriers",
     "integrate_pds",
     "is_variational_equilibrium",
+    "paired_effect_size",
     "relational_persistence",
     "run_benchmark_b1_kuramoto",
     "run_benchmark_b2_dynamic_graph",
     "run_benchmark_b3_cellular_automaton",
     "run_benchmark_b4_sheaf_sensor_cover",
+    "run_benchmark_b5_stochastic_kuramoto",
     "selmer_cubic_has_mod_p_solution",
     "sha256_digest",
     "tropical_add",
@@ -109,4 +127,3 @@ __all__ = [
     "tropical_mul",
     "weighted_geometric_coherence",
 ]
-
