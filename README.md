@@ -2,7 +2,7 @@
 
 **Constrained Relational Persistence, Basin Equivalence, and Typed Claim Verification (Fource-A Curriculum & Engine)**
 
-***Status:** `DOI: 10.5281/zenodo.25031401` &bull; `CI & Provenance: 26/26 Passing` &bull; `Preprints: Papers I–III (LaTeX)` &bull; `License: AGPL-3.0`
+***Status:** `DOI: 10.5281/zenodo.25031401` &bull; `CI & Provenance: 29/29 Passing` &bull; `Preprints: Papers I–III (LaTeX)` &bull; `License: AGPL-3.0`
 
 
 <blockquote>
@@ -55,4 +55,7 @@ $$x \star_K y = R_K\!\left(\Pi_K(m(x, y))\right)$$
 * <strong><code>ledger.py</code></strong> &mdash; Event-sourced SQLite Typed Claim Calculus enforcing the <strong>Non-Promotion Law</strong> with SHA-256 parent-hash chaining.
 * <strong><code>benchmarks.py</code></strong> &mdash; Cross-domain preregistered sweeps (Kuramoto turnover, dynamic graph replacement, Rule 110 glider CA, and bimodal sheaf cover).
 * <a href="examples/algebra_vs_fource.py"><code>examples/algebra_vs_fource.py</code></a> &mdash; Runnable capstone demonstration contrasting classical algebra against Fource-A.
+  * **`self_model.py`** — Closed-loop recursive self-monitoring (`SelfCoherenceMonitor`) measuring internal discrepancy $\Delta_{\text{self}}$ under Kill Box F6 restraint.
+* **`guardrail.py`** — Runtime anti-hallucination filter (`CoherenceGuardrail`) enforcing witness carriers and $\Delta_{\text{self}}$ checks before output delivery.
+* [`examples/ai_guardrail_demo.py`](examples/ai_guardrail_demo.py) — Runnable CLI audit demonstrating `CoherenceGuardrail` filtering AI metacognition claims in real time.
 * <a href="PROVENANCE.sha256"><code>PROVENANCE.sha256</code></a> &mdash; Automated cryptographic checksum manifest updated on every commit.
