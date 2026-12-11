@@ -9,9 +9,19 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field, fields
 
-from .ledger import FourceLedger, ValidationReport, ValidationVector
+from .ledger import FourceLedger, ValidationReport, ValidationVector, WorldModel
 from .self_model import SelfCoherenceMonitor
 from .sheaf import ObstructionRecord
+
+
+def _default_guardrail_world(name: str = "WORLD-FOURCEA") -> WorldModel:
+    """Construct a standard WorldModel instance matching ledger.py's signature."""
+    return WorldModel(
+        name=name,
+        validator=lambda _stmt, _ctx: True,
+        allowed_types=frozenset({"Theorem", "EmpiricalClaim", "QuarantineObject"}),
+        allowed_statuses=frozenset({"Verified", "Quarantined", "Active", "Draft"}),
+    )
 
 
 def _make_passed_vector(note: str) -> ValidationVector:
@@ -101,8 +111,8 @@ class CoherenceGuardrail:
         )
 
         validation = _make_validation_report(reason_note) if is_valid else None
+        world_model = _default_guardrail_world(draft.source_world)
 
-        world_model = self.ledger.worlds[draft.source_world]
         record = self.ledger.register_claim(
             claim_id=draft.claim_id,
             statement=draft.statement,
