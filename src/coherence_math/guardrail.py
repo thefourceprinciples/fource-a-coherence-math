@@ -9,7 +9,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 
-from .ledger import FourceLedger, ValidationReport, ValidationVector
+from .ledger import FourceLedger, ValidationReport
 from .self_model import SelfCoherenceMonitor
 from .sheaf import ObstructionRecord
 
@@ -61,10 +61,9 @@ class CoherenceGuardrail:
             next_macro_state=actual_grounding,
         )
 
-        default_vectors = tuple(list(ValidationVector)[:1]) if has_carrier else ()
         validation = ValidationReport(
             passed=has_carrier and meta_step.coherent,
-            vectors=default_vectors,
+            vectors=(),
             notes=(
                 "Verified carrier and coherent confidence."
                 if has_carrier and meta_step.coherent
@@ -95,6 +94,8 @@ class CoherenceGuardrail:
                         f"Blocked '{draft.claim_id}': type={record.assigned_type}, "
                         f"Δ_self={meta_step.discrepancy:.4f}"
                     ),
+                    trivial=False,
+                    recommended_action="Quarantine claim and withhold from user output.",
                 )
             )
 
