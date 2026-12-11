@@ -52,21 +52,19 @@ class CoherenceGuardrail:
         """Verify a draft AI claim against witness carriers and Δ_self coherence."""
         self.step_counter += 1
 
-        # 1. Measure actual empirical grounding (1.0 if witness carrier exists, else 0.0)
         has_carrier = bool(draft.evidence_carrier and draft.evidence_carrier.strip())
         actual_grounding = 1.0 if has_carrier else 0.0
 
-        # 2. Run metacognitive discrepancy check (stated confidence vs. actual grounding)
         meta_step = self.monitor.observe_transition(
             step=self.step_counter,
             current_macro_state=draft.stated_confidence,
             next_macro_state=actual_grounding,
         )
 
-        # 3. Submit to FourceLedger enforcing the Non-Promotion Law
+        default_vectors = tuple(list(ValidationVector)[:1]) if has_carrier else ()
         validation = ValidationReport(
             passed=has_carrier and meta_step.coherent,
-            vectors=(ValidationVector.EXACT_ALGEBRAIC,) if has_carrier else (),
+            vectors=default_vectors,
             notes=(
                 "Verified carrier and coherent confidence."
                 if has_carrier and meta_step.coherent
@@ -88,7 +86,7 @@ class CoherenceGuardrail:
         approved = (record.assigned_type != "QuarantineObject") and meta_step.coherent
 
         if not approved:
-            self.monitor.ledger.record(
+            self.monitor.ledger.records.append(
                 ObstructionRecord(
                     obstruction_id=f"OBS-GUARD-{draft.claim_id}",
                     kind="hallucination_quarantine",
