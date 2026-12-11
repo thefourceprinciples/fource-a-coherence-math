@@ -9,7 +9,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 
-from .ledger import FourceLedger, ValidationReport
+from .ledger import FourceLedger, ValidationReport, ValidationVector
 from .self_model import SelfCoherenceMonitor
 from .sheaf import ObstructionRecord
 
@@ -61,14 +61,26 @@ class CoherenceGuardrail:
             next_macro_state=actual_grounding,
         )
 
-        validation = ValidationReport(
-            passed=has_carrier and meta_step.coherent,
-            vectors=(),
-            notes=(
-                "Verified carrier and coherent confidence."
-                if has_carrier and meta_step.coherent
-                else f"Quarantined: missing carrier or Δ_self={meta_step.discrepancy:.2f}."
-            ),
+        is_valid = has_carrier and meta_step.coherent
+        reason_note = (
+            "Verified carrier and coherent confidence."
+            if is_valid
+            else f"Quarantined: missing carrier or Δ_self={meta_step.discrepancy:.2f}."
+        )
+
+        validation = (
+            ValidationReport(
+                vectors=(
+                    ValidationVector(
+                        name="guardrail_carrier_and_self_coherence",
+                        passed=True,
+                        detail=reason_note,
+                    ),
+                ),
+                notes=reason_note,
+            )
+            if is_valid
+            else None
         )
 
         world_model = self.ledger.worlds[draft.source_world]
@@ -105,7 +117,7 @@ class CoherenceGuardrail:
             approved=approved,
             assigned_type=record.assigned_type,
             self_discrepancy=meta_step.discrepancy,
-            reason=validation.notes,
+            reason=reason_note,
         )
 
     def filter_response(self, drafts: list[DraftClaim]) -> dict[str, object]:
