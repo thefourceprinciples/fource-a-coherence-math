@@ -47,6 +47,10 @@ Students learn how standard algebraic operations emerge as the unconstrained, ze
   * Sites, covers, Čech overlap gluing, stack triple-overlap cocycles ($\Omega_{ijk}$), the `ObstructionLedger`, and Selmer's cubic curve ($3x^3 + 4y^3 + 5z^3 = 0$).
 * **Module 8: Computational Lab — Typed Claim Calculus & Cryptographic Ledger** (`curriculum/module_08_claim_calculus.md`)
   * Typed sequents $\Gamma; \Delta \vdash_{\mathcal{W}} p \rightsquigarrow c : A @ \nu \, [\sigma]$, the Non-Promotion Law, proof-relevant normalization, and SHA-256 tamper-evident SQLite ledgers.
+  * 
+| **Module 9** | `module_09_bioelectric_morphogenesis.md` | Bioelectric Morphogenesis & Circadian Stochastic Resonance |
+| **Module 10** | `module_10_morphogenetic_control_and_healing.md` | Morphogenetic Control, Anatomical Rewriting & Multi-Scale Healing |
+
 
 ---
 
