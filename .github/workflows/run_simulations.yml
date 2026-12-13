@@ -6,6 +6,7 @@ on:
       - main
     paths:
       - "simulations/**"
+      - "examples/**"
       - ".github/workflows/run_simulations.yml"
   workflow_dispatch:
 
@@ -33,23 +34,27 @@ jobs:
           python -m pip install --upgrade pip
           pip install numpy matplotlib
 
-      - name: Run bioelectric circadian ratchet simulation
+      - name: Run bioelectric circadian ratchet and compartment demos
         env:
           MPLBACKEND: Agg
         run: |
           mkdir -p figures
           python simulations/bioelectric_circadian_ratchet.py
+          python examples/bioelectric_compartment_demo.py
           if [ -f circadian_stochastic_resonance.png ]; then
             mv circadian_stochastic_resonance.png figures/circadian_stochastic_resonance.png
+          fi
+          if [ -f bioelectric_compartment_boundary.png ]; then
+            mv bioelectric_compartment_boundary.png figures/bioelectric_compartment_boundary.png
           fi
 
       - name: Commit generated figures back to repo
         run: |
           git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git config user.email "41898282+github-actions[bot]@https://github.com"
           git add figures/
           if ! git diff --staged --quiet; then
-            git commit -m "chore(simulations): update circadian stochastic resonance plot [skip ci]"
+            git commit -m "chore(simulations): update biophysics simulation plots [skip ci]"
             git pull --rebase origin main
             git push
           else
