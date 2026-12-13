@@ -25,6 +25,15 @@ from .guardrail import (
     DraftClaim,
     GuardrailVerdict,
 )
+from .holographic_bounds import (
+    D_GATE_MAX,
+    TAU_REC_MIN,
+    TAU_SEAL_MIN,
+    WitnessSignal,
+    compute_context_horizon,
+    compute_holographic_coherence,
+    compute_signed_recoverability,
+)
 from .kernel import (
     CoherenceAlgebra,
     PhaseCarrier,
@@ -70,9 +79,11 @@ from .tropical import (
     tropical_mul,
     weighted_geometric_coherence,
 )
-
 __all__ = [
+    "D_GATE_MAX",
     "INF",
+    "TAU_REC_MIN",
+    "TAU_SEAL_MIN",
     "BenchmarkSummary",
     "CoherenceAlgebra",
     "CoherenceGuardrail",
@@ -97,12 +108,16 @@ __all__ = [
     "SufficientPhaseState",
     "ValidationReport",
     "ValidationVector",
+    "WitnessSignal",
     "WorldModel",
     "associativity_audit_1d",
     "clipped_addition_algebra",
     "cohens_d",
     "coherence_graph_to_tropical_matrix",
     "coherence_to_distortion",
+    "compute_context_horizon",
+    "compute_holographic_coherence",
+    "compute_signed_recoverability",
     "distortion_to_coherence",
     "evaluate_sheaf_descent",
     "evaluate_stack_descent",
