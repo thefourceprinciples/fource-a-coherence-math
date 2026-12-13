@@ -47,10 +47,11 @@ Students learn how standard algebraic operations emerge as the unconstrained, ze
   * Sites, covers, Čech overlap gluing, stack triple-overlap cocycles ($\Omega_{ijk}$), the `ObstructionLedger`, and Selmer's cubic curve ($3x^3 + 4y^3 + 5z^3 = 0$).
 * **Module 8: Computational Lab — Typed Claim Calculus & Cryptographic Ledger** (`curriculum/module_08_claim_calculus.md`)
   * Typed sequents $\Gamma; \Delta \vdash_{\mathcal{W}} p \rightsquigarrow c : A @ \nu \, [\sigma]$, the Non-Promotion Law, proof-relevant normalization, and SHA-256 tamper-evident SQLite ledgers.
-  * 
-| **Module 9** | `module_09_bioelectric_morphogenesis.md` | Bioelectric Morphogenesis & Circadian Stochastic Resonance |
+* **Module 9: Bioelectric Morphogenesis and Circadian Stochastic Resonance** (`curriculum/module_09_bioelectric_morphogenesis.md`)
+  * Coupled fast–slow bioelectric–epigenetic lattice $(V_i, M_i)$, gap-junction Graph Laplacian $\mathbf{L} = \mathbf{D} - \mathbf{G}$ and Fiedler connectivity $\lambda_2(\mathbf{L})$, saddle-node collapse ($h_{\text{crit}}$) and spatial decoherence ($\lambda_{2,\text{crit}}$) thresholds, multidimensional Langer–Kramers escape lifetimes ($\tau_{\text{esc}}$), and circadian stochastic resonance ratification ($D_{\text{opt}}$).
+* **Module 10: Morphogenetic Control, Anatomical Rewriting, and Multi-Scale Healing** (`curriculum/module_10_morphogenetic_control_and_healing.md`)
+  * Nonlinear voltage-gated gap-junction compartments $g_{ij}(\Delta V_{ij})$, DNA-independent anatomical memory rewriting, top-down boundary control ($\Delta\partial\Omega$), multi-scale circadian–autonomic–bioelectric phase-locking, and `ClaimLedger` empirical falsifiability gates (`Q1`–`Q4`).
 
-| **Module 10** | `module_10_morphogenetic_control_and_healing.md` | Morphogenetic Control, Anatomical Rewriting & Multi-Scale Healing |
 
 
 ---
