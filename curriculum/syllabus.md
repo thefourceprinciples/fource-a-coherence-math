@@ -49,6 +49,7 @@ Students learn how standard algebraic operations emerge as the unconstrained, ze
   * Typed sequents $\Gamma; \Delta \vdash_{\mathcal{W}} p \rightsquigarrow c : A @ \nu \, [\sigma]$, the Non-Promotion Law, proof-relevant normalization, and SHA-256 tamper-evident SQLite ledgers.
   * 
 | **Module 9** | `module_09_bioelectric_morphogenesis.md` | Bioelectric Morphogenesis & Circadian Stochastic Resonance |
+
 | **Module 10** | `module_10_morphogenetic_control_and_healing.md` | Morphogenetic Control, Anatomical Rewriting & Multi-Scale Healing |
 
 
