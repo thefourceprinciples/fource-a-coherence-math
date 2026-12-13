@@ -1,0 +1,45 @@
+\section{Bioelectric Morphogenesis and Circadian Stochastic Resonance}
+\label{sec:bioelectric_morphogenesis}
+
+To ground Coherence Under Constraint (CUC) in multicellular biophysics, we model anatomical pattern maintenance and epigenetic aging as a coupled fast--slow stochastic dynamical system on a gap-junction network.
+
+\subsection{Coupled Fast--Slow Bioelectric--Epigenetic Lattice}
+Consider a tissue of $N$ cells indexed by $i \in \{1, \dots, N\}$. Each cell maintains a fast resting membrane potential $V_i(t) \in [-1, 1]$ (relaxation timescale $\tau_V \sim \text{minutes}$) and a slow transcriptional/epigenetic chromatin memory state $M_i(t) \in [-1, 1]$ (timescale $\tau_M \sim \text{days to weeks}$, $\tau_M \gg \tau_V$), where $V_i, M_i < 0$ denotes the healthy hyperpolarized, quiescent tissue state and $V_i, M_i > 0$ denotes the depolarized, proliferative/drifted state:
+\begin{align}
+\tau_V \frac{dV_i}{dt} &= \alpha V_i - \beta V_i^3 + h_i(t) + \gamma M_i - \sum_{j=1}^{N} L_{ij} V_j + \sigma_V \eta_{V,i}(t), \label{eq:fast_voltage} \\
+\tau_M \frac{dM_i}{dt} &= \mu M_i - \nu M_i^3 + \kappa V_i + \sigma_M \eta_{M,i}(t), \label{eq:slow_epigenetic}
+\end{align}
+where $\alpha, \beta, \mu, \nu > 0$ define bistable double-well potentials for ion-channel gating and chromatin methylation maintenance, $\gamma, \kappa > 0$ mediate bidirectional voltage--gene coupling, $h_i(t)$ is the ATP-dependent ion-pump bias, $\mathbf{L} = \mathbf{D} - \mathbf{G}$ is the weighted Graph Laplacian of intercellular connexin gap junctions with Fiedler algebraic connectivity $\lambda_2(\mathbf{L})$, and $\eta_{V,i}, \eta_{M,i}$ are independent white-noise processes.
+
+\subsection{Deterministic Bifurcation Thresholds}
+Linearizing Eqs.~\eqref{eq:fast_voltage}--\eqref{eq:slow_epigenetic} around the homogeneous healthy equilibrium $(V^*, M^*)$ with local stiffnesses $a_V = \alpha - 3\beta(V^*)^2 < 0$ and $a_M = \mu - 3\nu(M^*)^2 < 0$ yields mode-decoupled $2 \times 2$ Jacobian blocks indexed by Laplacian eigenvalues $\lambda_k$:
+\begin{equation}
+\mathbf{J}_k = \begin{pmatrix} \frac{a_V - \lambda_k}{\tau_V} & \frac{\gamma}{\tau_V} \\[4pt] \frac{\kappa}{\tau_M} & \frac{a_M}{\tau_M} \end{pmatrix}.
+\end{equation}
+Runaway morphogenetic drift occurs across two distinct deterministic boundaries:
+\begin{enumerate}
+    \item \textbf{Bioenergetic Saddle-Node Collapse ($k=1, \lambda_1=0$):} Setting $\det(\mathbf{J}_1) = 0$ yields the critical hyperpolarizing ATP pump threshold required to sustain the healthy potential well:
+    \begin{equation}
+    h_{\mathrm{crit}} = -\frac{2}{3\sqrt{3\beta}} \left( \alpha + \frac{\gamma \kappa}{|a_M|} \right)^{3/2}.
+    \end{equation}
+    When mitochondrial decline reduces $|h| < |h_{\mathrm{crit}}|$, the hyperpolarized attractor vanishes globally.
+    \item \textbf{Spatial Decoherence Threshold ($k=2, \lambda_2(\mathbf{L})$):} When local cellular wear destabilizes single-cell voltage stiffness ($a_V > 0$), network phase-locking requires $\det(\mathbf{J}_2) > 0$, establishing the minimum gap-junction Fiedler connectivity:
+    \begin{equation}
+    \lambda_2(\mathbf{L}) > \lambda_{2,\mathrm{crit}} = a_V + \frac{\gamma \kappa}{|a_M|}.
+    \end{equation}
+    Below $\lambda_{2,\mathrm{crit}}$, rogue cells decouple from the tissue blueprint and nucleate localized oncogenic or fibrotic drift.
+\end{enumerate}
+
+\subsection{Langer--Kramers Mean First-Passage Time}
+For subcritical noise $\sigma_V, \sigma_M > 0$, rescaling Eqs.~\eqref{eq:fast_voltage}--\eqref{eq:slow_epigenetic} by $(1/\gamma, 1/\kappa)$ reveals a joint morphogenetic free-energy functional $\mathcal{E}[\mathbf{V}, \mathbf{M}]$ with composite noise temperature $D_{\mathrm{eff}} = \frac{\gamma \sigma_V^2}{2\tau_V^3}\cos^2\theta + \frac{\kappa \sigma_M^2}{2\tau_M^3}\sin^2\theta$. The mean first-passage time $\tau_{\mathrm{esc}}$ across the index-1 saddle $\mathbf{x}_{\mathrm{sad}}$ follows the multidimensional Langer--Kramers law:
+\begin{equation}
+\tau_{\mathrm{esc}} = \frac{2\pi}{|\mu_{\mathrm{sad}}^-|} \sqrt{\frac{\prod_{m=1}^{2N} |\mu_m(\mathbf{x}^*)|}{\prod_{m=2}^{2N} \mu_m(\mathbf{x}_{\mathrm{sad}})}} \exp\!\left( \frac{\Delta \mathcal{E}_{\mathrm{eff}}}{D_{\mathrm{eff}}} \right),
+\end{equation}
+where strong gap junctions ($\lambda_2(\mathbf{L}) > \lambda_{\mathrm{nucleation}}$) enforce collective nucleation ($\Delta \mathcal{E}_{\mathrm{eff}} = N \Delta \mathcal{E}_{\mathrm{cell}}$), conferring exponential protection against stochastic aging drift.
+
+\subsection{Circadian Stochastic Resonance Ratchet}
+Introducing a periodic circadian metabolic drive $h_i(t) = h_0 + A \cos(\omega t)$ ($\omega = 2\pi / 24\text{ h}$) modulates the forward and reverse barrier heights asymmetrically: $\Delta \mathcal{E}_{+\to -}(t) \approx \Delta \mathcal{E}_+ + \frac{\Delta V}{\gamma} A \cos(\omega t)$. When the circadian half-period matches the mean nocturnal recovery time,
+\begin{equation}
+\frac{\pi}{\omega} \approx \tau_0 \exp\!\left( \frac{\Delta \mathcal{E}_+}{D_{\mathrm{eff}}} \right) \implies D_{\mathrm{opt}} = \frac{\Delta \mathcal{E}_+}{\ln(\pi / \omega \tau_0)},
+\end{equation}
+the system enters \emph{stochastic resonance}: thermal fluctuations rectify against the oscillating barrier to pump drifted cells ($V_i, M_i > 0$) back into the healthy hyperpolarized attractor. Conversely, circadian flattening ($A \to 0$) eliminates this ratchet rectification and strands drifted lesions permanently.
