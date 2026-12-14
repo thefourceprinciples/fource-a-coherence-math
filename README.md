@@ -49,6 +49,8 @@ $$x \star_K y = R_K\!\left(\Pi_K(m(x, y))\right)$$
 * <a href="curriculum/module_06_morphisms_functors.md">Module 6: Morphisms, Functors, and Controlled Aperture</a>
 * <a href="curriculum/module_07_sheaves_obstructions.md">Module 7: Systems of Equations as Sheaves, Stacks, and Obstructions</a>
 * <a href="curriculum/module_08_claim_calculus.md">Module 8: Computational Lab &mdash; Typed Claim Calculus &amp; Cryptographic Ledger</a>
+* <a href="curriculum/module_09_bioelectric_morphogenesis.md">Module 9: Bioelectric Morphogenesis &amp; Coupled Fast&ndash;Slow Lattices</a>
+* <a href="curriculum/module_10_morphogenetic_control.md">Module 10: Morphogenetic Control, Bifurcations &amp; Heka&ndash;Ma&rsquo;at Actuation</a>
 * <a href="docs/SOLUTIONS_MANUAL.md"><code>docs/SOLUTIONS_MANUAL.md</code></a> &mdash; Complete analytical and computational solutions for Problem Sets 1&ndash;8.
 
 ### 3. Reference Python Engine & Cryptographic Ledger (`src/coherence_math/`)
