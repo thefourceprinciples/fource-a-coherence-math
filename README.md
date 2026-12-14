@@ -2,14 +2,14 @@
 
 **Constrained Relational Persistence, Basin Equivalence, and Typed Claim Verification (Fource-A Curriculum & Engine)**
 
-[![DOI](PROTO://zenodo.org/badge/github/1490625821.svg)](PROTO://doi.org/10.5281/zenodo.25031401)
+[![DOI](https://zenodo.org/badge/github/1490625821.svg)](https://doi.org/10.5281/zenodo.25031401)
 
 **Status:** `DOI: 10.5281/zenodo.25031401` &bull; `CI & Provenance: 29/29 Passing` &bull; `Preprints: Papers I–III (LaTeX)` &bull; `License: AGPL-3.0`
 
 <blockquote>
   <strong>Live Interactive Playgrounds:</strong><br>
-  &bull; <strong>Core Algebra &amp; Sheaf Playground:</strong> Visit <a href="PROTO://thefourceprinciples.github.io/fource-a-coherence-math/"><code>thefourceprinciples.github.io/fource-a-coherence-math/</code></a> to test constrained operator clipping (&star;<sub>K</sub>), tropical min-plus shortest paths (A*), and sheaf overlap obstruction gluing.<br>
-  &bull; <strong>Morphogenetic Bio-Lattice Workbench (Modules 9 &amp; 10):</strong> Visit <a href="PROTO://thefourceprinciples.github.io/bio-lattice-cuc/"><code>thefourceprinciples.github.io/bio-lattice-cuc/</code></a> (<a href="PROTO://GH_HOST/thefourceprinciples/bio-lattice-cuc">repository</a>) to simulate coupled fast&ndash;slow bioelectric&ndash;epigenetic tissue sheets, Heka&ndash;Ma&rsquo;at phase-locking, and multi-window P2P seam coupling.
+  &bull; <strong>Core Algebra &amp; Sheaf Playground:</strong> Visit <a href="https://thefourceprinciples.github.io/fource-a-coherence-math/"><code>thefourceprinciples.github.io/fource-a-coherence-math/</code></a> to test constrained operator clipping (&star;<sub>K</sub>), tropical min-plus shortest paths (A*), and sheaf overlap obstruction gluing.<br>
+  &bull; <strong>Morphogenetic Bio-Lattice Workbench (Modules 9 &amp; 10):</strong> Visit <a href="https://thefourceprinciples.github.io/bio-lattice-cuc/"><code>thefourceprinciples.github.io/bio-lattice-cuc/</code></a> (<a href="https://GH_HOST/thefourceprinciples/bio-lattice-cuc">repository</a>) to simulate coupled fast&ndash;slow bioelectric&ndash;epigenetic tissue sheets, Heka&ndash;Ma&rsquo;at phase-locking, and multi-window P2P seam coupling.
 </blockquote>
 
 ---
@@ -65,4 +65,4 @@ $$x \star_K y = R_K\!\left(\Pi_K(m(x, y))\right)$$
 * <a href="PROVENANCE.sha256"><code>PROVENANCE.sha256</code></a> &mdash; Automated cryptographic checksum manifest updated on every commit.
 
 ### 4. Companion Morphogenetic Simulation (`bio-lattice-cuc` — Modules 9 & 10)
-* <a href="PROTO://GH_HOST/thefourceprinciples/bio-lattice-cuc"><strong><code>thefourceprinciples/bio-lattice-cuc</code></strong></a> (<a href="PROTO://thefourceprinciples.github.io/bio-lattice-cuc/">Live Workbench</a>) &mdash; Interactive browser PDE solver and `Lumen-Hoshi-CUC-32` telemetry workbench applying CUC invariants ($D(t) \le 0.150$, Fiedler $\lambda_2(\mathbf{L}) > \lambda_{2,\text{crit}}$, saddle-node threshold $h_{\text{crit}}$, and 4-quadrant QECC recoverability) to a coupled $18 \times 12$ bioelectric&ndash;epigenetic tissue lattice with Web Crypto SHA-256 `Sigillum` sealing, Heka&ndash;Ma&rsquo;at operator actuation presets, and zero-server `BroadcastChannel` multi-window tissue coupling (<a href="PROTO://GH_HOST/thefourceprinciples/bio-lattice-cuc/blob/main/docs/CLINICAL_USER_GUIDE.md">Clinical Guide</a> &bull; <a href="PROTO://GH_HOST/thefourceprinciples/bio-lattice-cuc/blob/main/docs/HEKA_MAAT_SPEC.md">Heka&ndash;Ma&rsquo;at Spec</a>).
+* <a href="PROTO://GH_HOST/thefourceprinciples/bio-lattice-cuc"><strong><code>thefourceprinciples/bio-lattice-cuc</code></strong></a> (<a href="PROTO://thefourceprinciples.github.io/bio-lattice-cuc/">Live Workbench</a>) &mdash; Interactive browser PDE solver and `Lumen-Hoshi-CUC-32` telemetry workbench applying CUC invariants ($D(t) \le 0.150$, Fiedler $\lambda_2(\mathbf{L}) > \lambda_{2,\text{crit}}$, saddle-node threshold $h_{\text{crit}}$, and 4-quadrant QECC recoverability) to a coupled $18 \times 12$ bioelectric&ndash;epigenetic tissue lattice with Web Crypto SHA-256 `Sigillum` sealing, Heka&ndash;Ma&rsquo;at operator actuation presets, and zero-server `BroadcastChannel` multi-window tissue coupling (<a href="https://GH_HOST/thefourceprinciples/bio-lattice-cuc/blob/main/docs/CLINICAL_USER_GUIDE.md">Clinical Guide</a> &bull; <a href="https://GH_HOST/thefourceprinciples/bio-lattice-cuc/blob/main/docs/HEKA_MAAT_SPEC.md">Heka&ndash;Ma&rsquo;at Spec</a>).
