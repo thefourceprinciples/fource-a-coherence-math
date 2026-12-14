@@ -9,7 +9,9 @@
 
 
 <blockquote>
-  <strong>Live Interactive Playground:</strong> Visit <code>thefourceprinciples.github.io/fource-a-coherence-math/</code> to test constrained operator clipping (&star;<sub>K</sub>), tropical min-plus shortest paths (A*), and sheaf overlap obstruction gluing live in your browser.
+  <strong>Live Interactive Playgrounds:</strong><br>
+  &bull; <strong>Core Algebra &amp; Sheaf Playground:</strong> Visit <a href="https://github.io"><code>thefourceprinciples.github.io/fource-a-coherence-math/</code></a> to test constrained operator clipping (&star;<sub>K</sub>), tropical min-plus shortest paths (A*), and sheaf overlap obstruction gluing.<br>
+  &bull; <strong>Morphogenetic Bio-Lattice Workbench (Modules 9 &amp; 10):</strong> Visit <a href="https://github.io"><code>thefourceprinciples.github.io/bio-lattice-cuc/</code></a> (<a href="https://github.com">repo</a>) to simulate coupled fast&ndash;slow bioelectric&ndash;epigenetic tissue sheets, Heka&ndash;Ma&rsquo;at phase-locking, and multi-window P2P seam coupling.
 </blockquote>
 
 ---
@@ -62,3 +64,6 @@ $$x \star_K y = R_K\!\left(\Pi_K(m(x, y))\right)$$
 * **`guardrail.py`** — Runtime anti-hallucination filter (`CoherenceGuardrail`) enforcing witness carriers and $\Delta_{\text{self}}$ checks before output delivery.
 * [`examples/ai_guardrail_demo.py`](examples/ai_guardrail_demo.py) — Runnable CLI audit demonstrating `CoherenceGuardrail` filtering AI metacognition claims in real time.
 * <a href="PROVENANCE.sha256"><code>PROVENANCE.sha256</code></a> &mdash; Automated cryptographic checksum manifest updated on every commit.
+
+### 4. Companion Morphogenetic Simulation (`bio-lattice-cuc` — Modules 9 & 10)
+* <a href="https://github.com"><strong><code>thefourceprinciples/bio-lattice-cuc</code></strong></a> (<a href="https://github.io">Live Workbench</a>) &mdash; Interactive browser PDE solver and `Lumen-Hoshi-CUC-32` telemetry workbench applying CUC invariants ($D(t) \le 0.150$, Fiedler $\lambda_2(\mathbf{L}) > \lambda_{2,\text{crit}}$, saddle-node threshold $h_{\text{crit}}$, and 4-quadrant QECC recoverability) to a coupled $18 \times 12$ bioelectric&ndash;epigenetic tissue lattice with Web Crypto SHA-256 `Sigillum` sealing, Heka&ndash;Ma&rsquo;at operator actuation presets, and zero-server `BroadcastChannel` multi-window tissue coupling (<a href="https://github.com">Clinical Guide</a> &bull; <a href="https://github.com">Heka&ndash;Ma&rsquo;at Spec</a>).
