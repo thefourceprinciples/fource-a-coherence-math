@@ -10,8 +10,8 @@
 
 <blockquote>
   <strong>Live Interactive Playgrounds:</strong><br>
-  &bull; <strong>Core Algebra &amp; Sheaf Playground:</strong> Visit <a href="https://github.io"><code>thefourceprinciples.github.io/fource-a-coherence-math/</code></a> to test constrained operator clipping (&star;<sub>K</sub>), tropical min-plus shortest paths (A*), and sheaf overlap obstruction gluing.<br>
-  &bull; <strong>Morphogenetic Bio-Lattice Workbench (Modules 9 &amp; 10):</strong> Visit <a href="[https://github.io](https://thefourceprinciples.github.io/bio-lattice-cuc/)"><code>thefourceprinciples.github.io/bio-lattice-cuc/</code></a> (<a href="https://github.com">repo</a>) to simulate coupled fast&ndash;slow bioelectric&ndash;epigenetic tissue sheets, Heka&ndash;Ma&rsquo;at phase-locking, and multi-window P2P seam coupling.
+  &bull; <strong>Core Algebra &amp; Sheaf Playground:</strong> Visit <code>https://github.io</code> to test constrained operator clipping (&star;<sub>K</sub>), tropical min-plus shortest paths (A*), and sheaf overlap obstruction gluing.<br>
+  &bull; <strong>Morphogenetic Bio-Lattice Workbench (Modules 9 &amp; 10):</strong> Visit <code>https://github.io</code> (repo: <code>https://github.com</code>) to simulate coupled fast&ndash;slow bioelectric&ndash;epigenetic tissue sheets, Heka&ndash;Ma&rsquo;at phase-locking, and multi-window P2P seam coupling.
 </blockquote>
 
 ---
