@@ -43,7 +43,7 @@ $$x \star_K y = R_K\!\left(\Pi_K(m(x, y))\right)$$
 * <a href="curriculum/syllabus.md"><code>curriculum/syllabus.md</code></a> &mdash; Master syllabus &amp; side-by-side mapping against standard college algebra.
 * <a href="curriculum/module_01_basins.md">Module 1: From Pointwise Equality to Coherence Basins</a>
 * <a href="curriculum/module_02_operator_kernel.md">Module 2: The Constrained Operator Kernel (&star;<sub>K</sub>)</a>
-* Module 3: Constraint-Relative Identity, Inverses, and Hysteresis</a>
+* <a href="curriculum/module_03_operator_kernel.md">Module 3: Constraint-Relative Identity, Inverses, and Hysteresis</a>
 * <a href="curriculum/module_04_boundaries_dynamics.md">Module 4: Inequalities, Boundaries, and Projected Dynamics</a>
 * <a href="curriculum/module_05_tropical_paths.md">Module 5: Monomials, Tropical Semirings, and Path Algebra</a>
 * <a href="curriculum/module_06_morphisms_functors.md">Module 6: Morphisms, Functors, and Controlled Aperture</a>
