@@ -11,6 +11,14 @@ from .benchmarks import (
     run_benchmark_b4_sheaf_sensor_cover,
     run_benchmark_b5_stochastic_kuramoto,
 )
+from .coupled_physics import (
+    beer_lambert_precompensation,
+    darkness_functional,
+    min_caustic_spacing_mm,
+    sheaf_h1_obstruction_norm,
+    taylor_number,
+    tropical_sinogram_schedule,
+)
 from .dynamics import (
     ControlBarrierFilter,
     ConvexConstraintSet,
@@ -79,6 +87,7 @@ from .tropical import (
     tropical_mul,
     weighted_geometric_coherence,
 )
+
 __all__ = [
     "D_GATE_MAX",
     "INF",
@@ -111,6 +120,7 @@ __all__ = [
     "WitnessSignal",
     "WorldModel",
     "associativity_audit_1d",
+    "beer_lambert_precompensation",
     "clipped_addition_algebra",
     "cohens_d",
     "coherence_graph_to_tropical_matrix",
@@ -118,12 +128,14 @@ __all__ = [
     "compute_context_horizon",
     "compute_holographic_coherence",
     "compute_signed_recoverability",
+    "darkness_functional",
     "distortion_to_coherence",
     "evaluate_sheaf_descent",
     "evaluate_stack_descent",
     "fuse_phase_carriers",
     "integrate_pds",
     "is_variational_equilibrium",
+    "min_caustic_spacing_mm",
     "paired_effect_size",
     "relational_persistence",
     "run_benchmark_b1_kuramoto",
@@ -133,6 +145,8 @@ __all__ = [
     "run_benchmark_b5_stochastic_kuramoto",
     "selmer_cubic_has_mod_p_solution",
     "sha256_digest",
+    "sheaf_h1_obstruction_norm",
+    "taylor_number",
     "tropical_add",
     "tropical_closure",
     "tropical_identity_matrix",
@@ -140,5 +154,6 @@ __all__ = [
     "tropical_matmul",
     "tropical_matrix_power",
     "tropical_mul",
+    "tropical_sinogram_schedule",
     "weighted_geometric_coherence",
 ]
