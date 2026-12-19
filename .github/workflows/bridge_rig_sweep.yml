@@ -1,0 +1,48 @@
+name: 100mm Bridge Rig CUC Sweep & Plot
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "src/coherence_math/coupled_physics.py"
+      - "src/coherence_math/__init__.py"
+      - "simulations/bridge_rig_100mm_sweep.py"
+      - "tests/test_coupled_physics.py"
+      - ".github/workflows/bridge_rig_sweep.yml"
+  workflow_dispatch:
+
+jobs:
+  sweep-and-plot:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install package and plotting dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -e . pytest matplotlib
+
+      - name: Run coupled physics unit tests
+        run: |
+          pytest tests/test_coupled_physics.py -v
+
+      - name: Execute 100 mm Bridge Rig parameter sweep
+        run: |
+          python simulations/bridge_rig_100mm_sweep.py
+
+      - name: Upload Bridge Rig telemetry & diagnostic plot artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: bridge-rig-100mm-cuc-artifacts
+          path: |
+            artifacts/bridge_rig_100mm_sweep.png
+            artifacts/bridge_rig_100mm_sweep.json
+            artifacts/bridge_rig_100mm_couette_sweep.csv
+          retention-days: 90
