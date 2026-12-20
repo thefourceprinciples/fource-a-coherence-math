@@ -20,6 +20,7 @@ from coherence_math.holographic_bounds import (
     compute_signed_recoverability,
 )
 
+
 class TestHolographicBounds(unittest.TestCase):
     def test_signed_recoverability_nominal_and_benign_drift(self):
         # Empty witness list -> inadmissible
@@ -108,10 +109,11 @@ class TestHolographicBounds(unittest.TestCase):
             b_max=2.0,
         )
         self.assertTrue(res["anchored"])
+        self.assertFalse(res["quarantined"])
         self.assertEqual(res["min_cut_capacity"], 1.55)
         self.assertEqual(res["c_holo"], 0.225)
 
-        # Severed boundary connection -> min_cut = 0.0 -> unanchored
+        # Severed boundary connection -> min_cut = 0.0 -> unanchored & quarantined
         severed = compute_holographic_coherence(
             edges=[("Q5_claim", "relay_a", 0.85)],
             bulk_nodes={"Q5_claim"},
@@ -119,8 +121,58 @@ class TestHolographicBounds(unittest.TestCase):
             b_max=2.0,
         )
         self.assertFalse(severed["anchored"])
+        self.assertTrue(severed["quarantined"])
         self.assertEqual(severed["min_cut_capacity"], 0.0)
-        self.assertEqual(severed["c_holo"], 1.0)
+        self.assertEqual(severed["c_holo"], 0.0)
+
+    def test_non_finite_and_invalid_inputs_fail_closed(self):
+        # Non-finite witness drift or weight raises ValueError
+        with self.assertRaises(ValueError):
+            compute_signed_recoverability([
+                WitnessSignal("bad_drift", drift=float("nan"), weight=1.0, polarity=1)
+            ])
+        with self.assertRaises(ValueError):
+            compute_signed_recoverability([
+                WitnessSignal("bad_weight", drift=0.05, weight=float("inf"), polarity=1)
+            ])
+        with self.assertRaises(ValueError):
+            compute_signed_recoverability([
+                WitnessSignal("bad_polarity", drift=0.05, weight=1.0, polarity=2)
+            ])
+
+        # Non-finite horizon inputs raise ValueError instead of returning breached=False
+        with self.assertRaises(ValueError):
+            compute_context_horizon(
+                active_entropy=float("nan"),
+                window_size=32768,
+                token_budget=100000,
+                current_drift=0.05,
+            )
+        with self.assertRaises(ValueError):
+            compute_context_horizon(
+                active_entropy=2500.0,
+                window_size=32768,
+                token_budget=100000,
+                current_drift=0.05,
+                kappa=float("nan"),
+            )
+
+        # Non-finite graph edge capacity or b_max raises ValueError
+        with self.assertRaises(ValueError):
+            compute_holographic_coherence(
+                edges=[("Q5_claim", "witness_1", float("nan"))],
+                bulk_nodes={"Q5_claim"},
+                boundary_nodes={"witness_1"},
+                b_max=2.0,
+            )
+        with self.assertRaises(ValueError):
+            compute_holographic_coherence(
+                edges=[("Q5_claim", "witness_1", 1.0)],
+                bulk_nodes={"Q5_claim"},
+                boundary_nodes={"witness_1"},
+                b_max=float("inf"),
+            )
+
 
 if __name__ == "__main__":
     unittest.main()
