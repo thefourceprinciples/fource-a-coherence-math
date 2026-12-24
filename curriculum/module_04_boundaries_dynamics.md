@@ -103,6 +103,63 @@ when \(a\ne0\); if the constraint is already satisfied, the correction is zero. 
 
 ---
 
+### Theorem 4.4: Finite-Horizon Trajectory Error for a Flat Boundary
+
+This theorem establishes trajectory convergence in a solvable special case. It is not a general curved-boundary result.
+
+Let the safe set be the half-space
+\[
+S=\{(y,z)\in\mathbb{R}^{n-1}\times\mathbb{R}:z\ge0\},
+\qquad h(y,z)=z,
+\]
+and let the constant nominal vector field be
+\[
+f(y,z)=(v,-c),\qquad c>0.
+\]
+For gain \(k>0\), let \(x_k(t)\) solve the CBF-filtered ODE
+\[
+\dot x_k(t)=\arg\min_u\tfrac12\|u-f\|^2
+\quad\text{s.t.}\quad \nabla h^Tu\ge-kh(x_k(t)),
+\]
+with initial state \(x_k(0)=(y_0,z_0)\in S\). Let \(x_P(t)\) be the PDS solution with the same initial state.
+
+Then both trajectories have identical tangential coordinates, and for every \(t\ge0\),
+\[
+\boxed{\|x_k(t)-x_P(t)\|\le\frac{c}{e k}.}
+\]
+Consequently, for every finite \(T>0\),
+\[
+\sup_{t\in[0,T]}\|x_k(t)-x_P(t)\|
+\le\frac{c}{e k}\longrightarrow0.
+\]
+
+**Proof.** Since \(\nabla h=(0,\ldots,0,1)\), the QP leaves the tangential component unchanged and sets the normal velocity to
+\[
+\dot z_k=\max\{-c,-kz_k\}.
+\]
+The PDS normal coordinate is
+\[
+z_P(t)=\max\{z_0-ct,0\}.
+\]
+If \(z_0\ge c/k\), the CBF solution first follows \(z_0-ct\) until it reaches \(c/k\), at time \(t_a=(z_0-c/k)/c\), and thereafter follows
+\[
+z_k(t)=\frac{c}{k}e^{-k(t-t_a)}.
+\]
+During the transition interval \(t_a\le t\le t_a+1/k\), set \(s=k(t-t_a)\in[0,1]\). Then
+\[
+z_k-z_P=\frac{c}{k}(e^{-s}-1+s)
+\le\frac{c}{ek},
+\]
+because \(e^{-s}-1+s\) is increasing on \([0,1]\) and equals \(1/e\) at \(s=1\). After that interval, \(z_P=0\) and \(z_k\le c/(ek)\).
+
+If \(0\le z_0<c/k\), then \(z_k(t)=z_0e^{-kt}\). Before the PDS reaches zero, writing \(s=kt\) and \(q=kz_0/c\in[0,1)\) gives
+\[
+z_k-z_P=\frac{c}{k}(qe^{-s}-q+s),
+\]
+whose maximum on \([0,q]\) occurs at \(s=q\) and is \((c/k)qe^{-q}\le c/(ek)\). After the PDS reaches zero, \(z_k\) decreases from this same upper bound. Thus the bound holds in both cases. Tangential coordinates coincide because both systems have constant tangential velocity \(v\). Hence the Euclidean trajectory error equals the absolute normal-coordinate error, proving the claim. \(\square\)
+
+**Scope.** The estimate is exact for a flat boundary, constant outward normal drift, and Euclidean CBF-QP filtering. It supplies a rigorous benchmark and a rate of order \(1/k\). It does not establish the same rate—or even general trajectory convergence—for curved safe sets or state-dependent vector fields.
+
 ## 5. Worked Example: Gradient Descent on a Bounded Interval
 Consider $K = [0, 10] \subset \mathbb{R}$ and distortion energy $E(x) = \frac{1}{2}(x - 14)^2$, so the unconstrained gradient descent vector field is $-F(x) = -\nabla E(x) = -(x - 14) = 14 - x$.
 * At $x = 6 \in \operatorname{int}(K)$: $N_K(6) = \{0\}$, so $\dot{x} = 14 - 6 = +8$ (moves unimpeded toward $10$).
