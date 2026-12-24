@@ -27,14 +27,14 @@ Here \(e_r=(\cos\theta,\sin\theta)\) and \(e_\theta=(-\sin\theta,\cos\theta)\). 
 
 The projected dynamics are
 \[
-\dot z_P=v(\theta_P)\quad(z_P>0),\qquad
+\dot z_P=-v(\theta_P)\quad(z_P>0),\qquad
 \dot z_P=0\quad(z_P=0),
 \qquad
 \dot\theta_P=\Omega+\beta z_P.
 \]
 The high-gain CBF-filtered dynamics are
 \[
-\dot z_k=\min\{v(\theta_k),kz_k\},\qquad
+\dot z_k=-\min\{v(\theta_k),kz_k\},\qquad
 \dot\theta_k=\Omega+\beta z_k.
 \]
 Both start from the same \((z_0,\theta_0)\), with \(z_0\in[0,R)\). These equations define the comparison problem directly; they also fix the sign convention independently of a particular barrier implementation.
