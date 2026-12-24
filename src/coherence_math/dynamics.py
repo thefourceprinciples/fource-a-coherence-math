@@ -1,13 +1,9 @@
 """Continuous-Time Projected Dynamical Systems & Control Barrier Functions (Module 4).
 
-Implements:
-1. Metric projections P_K(z) onto convex constraint sets (HyperBox, HalfSpace, EuclideanBall).
-2. Directional tangent-cone projection Π_K(x, v) = lim_{δ->0+} (P_K(x + δv) - x) / δ.
-3. Moreau's orthogonal decomposition: v = P_{T_K(x)}(v) + P_{N_K(x)}(v).
-4. Variational Inequality (VI) equilibrium verification: <F(x*), y - x*> >= 0.
-5. Control Barrier Function (CBF) safety filter: ∇h(x) · u >= -α(h(x)).
+Implements metric projections, tangent/normal cone projections, Moreau
+decomposition, sampled VI diagnostics, projected Euler integration, and CBF
+safety filtering.
 """
-
 from __future__ import annotations
 
 import math
@@ -31,10 +27,16 @@ def norm(u: Sequence[float]) -> float:
 
 
 def vec_add(u: Sequence[float], v: Sequence[float]) -> Vector:
+    """Add equal-dimensional vectors; reject silent zip truncation."""
+    if len(u) != len(v):
+        raise ValueError("Vectors must have identical dimension.")
     return tuple(ui + vi for ui, vi in zip(u, v))
 
 
 def vec_sub(u: Sequence[float], v: Sequence[float]) -> Vector:
+    """Subtract equal-dimensional vectors; reject silent zip truncation."""
+    if len(u) != len(v):
+        raise ValueError("Vectors must have identical dimension.")
     return tuple(ui - vi for ui, vi in zip(u, v))
 
 
@@ -51,10 +53,12 @@ class ConvexConstraintSet(ABC):
 
     @abstractmethod
     def project_point(self, z: Sequence[float]) -> Vector:
-        """Compute unique Euclidean metric projection P_K(z) = argmin_{y ∈ K} ||z - y||_2."""
+        """Compute the unique Euclidean metric projection P_K(z)."""
 
     def project_velocity(self, x: Sequence[float], v: Sequence[float], delta: float = 1e-7) -> Vector:
-        """Directional projection onto tangent cone T_K(x): Π_K(x, v) = P_{T_K(x)}(v)."""
+        """Approximate tangent projection using a one-sided projection quotient."""
+        if len(x) != len(v):
+            raise ValueError("Point and velocity must have identical dimension.")
         if not self.contains(x, tol=1e-6):
             raise ValueError(f"Base point {tuple(x)} must lie inside constraint set K.")
         x_proj = self.project_point(x)
@@ -63,15 +67,14 @@ class ConvexConstraintSet(ABC):
         return vec_scale(1.0 / delta, vec_sub(projected_step, x_proj))
 
     def normal_component(self, x: Sequence[float], v: Sequence[float], delta: float = 1e-7) -> Vector:
-        """Normal cone projection P_{N_K(x)}(v) = v - Π_K(x, v) via Moreau's Theorem."""
+        """Normal component v - P_T(v), using Moreau's decomposition."""
         tangent = self.project_velocity(x, v, delta=delta)
         return vec_sub(v, tangent)
 
 
 @dataclass(frozen=True)
 class HyperBox(ConvexConstraintSet):
-    """Axis-aligned box constraint K = [low_1, high_1] x ... x [low_n, high_n]."""
-
+    """Axis-aligned box K = [low_1, high_1] x ... x [low_n, high_n]."""
     lows: Vector
     highs: Vector
 
@@ -92,7 +95,7 @@ class HyperBox(ConvexConstraintSet):
         return tuple(max(lo, min(hi, zi)) for zi, lo, hi in zip(z, self.lows, self.highs))
 
     def project_velocity(self, x: Sequence[float], v: Sequence[float], delta: float = 1e-7) -> Vector:
-        """Exact analytical tangent-cone projection for axis-aligned HyperBox."""
+        """Exact analytical tangent-cone projection for an axis-aligned HyperBox."""
         if not self.contains(x, tol=1e-6):
             raise ValueError(f"Base point {tuple(x)} must lie inside HyperBox.")
         if len(v) != len(self.lows):
@@ -110,8 +113,7 @@ class HyperBox(ConvexConstraintSet):
 
 @dataclass(frozen=True)
 class HalfSpace(ConvexConstraintSet):
-    """Linear half-space constraint K = {x ∈ R^n | <normal, x> <= offset}."""
-
+    """Linear half-space K = {x | <normal, x> <= offset}."""
     normal: Vector
     offset: float
 
@@ -132,8 +134,7 @@ class HalfSpace(ConvexConstraintSet):
 
 @dataclass(frozen=True)
 class EuclideanBall(ConvexConstraintSet):
-    """Closed Euclidean ball K = {x ∈ R^n | ||x - center||_2 <= radius}."""
-
+    """Closed Euclidean ball K = {x | ||x - center||_2 <= radius}."""
     center: Vector
     radius: float
 
@@ -142,9 +143,13 @@ class EuclideanBall(ConvexConstraintSet):
             raise ValueError("EuclideanBall requires non-empty center and non-negative radius.")
 
     def contains(self, x: Sequence[float], tol: float = 1e-9) -> bool:
+        if len(x) != len(self.center):
+            return False
         return norm(vec_sub(x, self.center)) <= self.radius + tol
 
     def project_point(self, z: Sequence[float]) -> Vector:
+        if len(z) != len(self.center):
+            raise ValueError("Point dimension must match EuclideanBall dimension.")
         diff = vec_sub(z, self.center)
         dist = norm(diff)
         if dist <= self.radius or dist <= 1e-15:
@@ -159,7 +164,7 @@ def is_variational_equilibrium(
     test_samples: Sequence[Sequence[float]],
     tol: float = 1e-7,
 ) -> bool:
-    """Verify Theorem 4.2: x* solves VI(F, K) iff <F(x*), y - x*> >= 0 for all y ∈ K."""
+    """Check a finite VI sample set; this is a diagnostic, not a universal certificate."""
     if not constraint_set.contains(x_star, tol=tol):
         return False
     x_vec = tuple(x_star)
@@ -179,7 +184,7 @@ def integrate_pds(
     dt: float,
     steps: int,
 ) -> list[Vector]:
-    """Integrate dx/dt = Π_K(x, -F(x)) via projected forward Euler steps."""
+    """Integrate PDS with projected forward Euler steps (a numerical approximation)."""
     if dt <= 0.0 or steps <= 0:
         raise ValueError("Time step dt and steps must be positive.")
     state = constraint_set.project_point(x0)
@@ -193,52 +198,44 @@ def integrate_pds(
     return trajectory
 
 
-# ---------------------------------------------------------------------------
-# Control Barrier Functions (CBFs): Smooth Viability Enforcement
-# ---------------------------------------------------------------------------
-
-
 @dataclass(frozen=True)
 class ControlBarrierFilter:
-    """QP-based Control Barrier Function safety filter enforcing ∇h(x) · u >= -α * h(x).
-
-    Solves:
-        argmin_u  1/2 ||u - u_nom||_2^2
-        s.t.      ∇h(x) · u >= -alpha * h(x)
-    via closed-form KKT projection onto the active CBF half-space.
-    """
-
+    """Euclidean QP filter for ∇h(x)·u >= -alpha*h(x), with linear class-K gain."""
     barrier_fn: Callable[[Vector], float]
     barrier_grad: Callable[[Vector], Vector]
     alpha: float = 1.0
 
     def __post_init__(self) -> None:
-        if self.alpha <= 0.0:
-            raise ValueError("Class-K linear gain alpha must be strictly positive.")
+        if not math.isfinite(self.alpha) or self.alpha <= 0.0:
+            raise ValueError("Class-K linear gain alpha must be finite and strictly positive.")
 
     def is_safe(self, x: Sequence[float], tol: float = 1e-9) -> bool:
-        """Check whether x belongs to the safe superlevel set S = {x | h(x) >= 0}."""
         return self.barrier_fn(tuple(x)) >= -tol
 
     def filter_velocity(self, x: Sequence[float], u_nom: Sequence[float]) -> Vector:
-        """Return the minimum-norm modification of u_nom satisfying ∇h(x)·u >= -α h(x)."""
+        """Return the nearest feasible velocity; raise if the scalar CBF constraint is infeasible."""
         x_vec = tuple(x)
         u_vec = tuple(u_nom)
         h_val = self.barrier_fn(x_vec)
         grad_h = self.barrier_grad(x_vec)
-
-        # Constraint: grad_h · u + alpha * h_val >= 0
         slack = dot(grad_h, u_vec) + self.alpha * h_val
         if slack >= 0.0:
             return u_vec
 
         grad_norm_sq = dot(grad_h, grad_h)
         if grad_norm_sq <= 1e-15:
-            return u_vec
+            raise ValueError(
+                "CBF constraint is infeasible at this state: barrier gradient is zero "
+                "while the nominal velocity violates the constraint."
+            )
 
-        # KKT multiplier λ = -slack / ||∇h||^2 > 0
         correction = vec_scale(-slack / grad_norm_sq, grad_h)
-        return vec_add(u_vec, correction)
+        filtered = vec_add(u_vec, correction)
+        # Guard against floating-point or implementation errors in the projection.
+        residual = dot(grad_h, filtered) + self.alpha * h_val
+        if residual < -1e-10:
+            raise ArithmeticError("CBF projection failed to produce a feasible velocity.")
+        return filtered
 
     def integrate_cbf(
         self,
@@ -247,14 +244,13 @@ class ControlBarrierFilter:
         dt: float,
         steps: int,
     ) -> list[Vector]:
-        """Integrate smooth CBF-filtered flow dx/dt = u_safe(x)."""
+        """Integrate the CBF-filtered field with explicit Euler steps."""
         if dt <= 0.0 or steps <= 0:
             raise ValueError("Time step dt and steps must be positive.")
         state = tuple(x0)
         trajectory: list[Vector] = [state]
         for _ in range(steps):
-            u_nom = nominal_field(state)
-            u_safe = self.filter_velocity(state, u_nom)
+            u_safe = self.filter_velocity(state, nominal_field(state))
             state = vec_add(state, vec_scale(dt, u_safe))
             trajectory.append(state)
         return trajectory
