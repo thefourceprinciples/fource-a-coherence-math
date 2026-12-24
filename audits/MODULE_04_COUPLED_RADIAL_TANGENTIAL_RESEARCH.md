@@ -1,6 +1,6 @@
 # Module 4 Research Note: Coupled Radial–Tangential Dynamics
 
-**Status:** Research model and proof obligations; not a theorem.
+**Status:** Research model with a proved finite-horizon convergence theorem (Theorem 4.8); broader generalizations remain open.
 **Scope:** Disk domain, polar coordinates, strictly outward radial drift, smooth state coupling.
 
 ## 1. Why the previous reduction fails
@@ -61,17 +61,91 @@ using the global Lipschitz bound for sine.
 
 These identities expose the feedback loop but do not, by themselves, prove an \(O(1/k)\) trajectory estimate.
 
-## 4. Candidate finite-horizon estimate and proof obligations
+## 4. Theorem 4.8 — finite-horizon convergence under bidirectional coupling
 
-A plausible target is
+**Theorem.** Consider the coupled disk model in Section 2 with \(c>|a|\), \(v_{max}=c+|a|\), and \(\beta\in\mathbb R\). Let \(z_k,z_P\) solve the filtered and projected clearance equations from the same initial state \(z_0\in[0,R)\), and let their lifted angular coordinates solve the stated angular equations from the same \(\theta_0\). Put
 \[
-\sup_{0\le t\le T}
-\bigl(|z_k(t)-z_P(t)|+R|\theta_k(t)-\theta_P(t)|\bigr)
-\le \frac{C_T}{k},
+\lambda=\sqrt{|a\beta|},\qquad
+\Phi_\lambda(T)=
+\begin{cases}
+\sinh(\lambda T)/\lambda,&\lambda>0,\\
+T,&\lambda=0.
+\end{cases}
 \]
-where \(C_T\) may depend on \(R,T,c,a,\beta,z_0\), but not on \(k\).
+Then, for every finite \(T\ge0\) and every \(k>0\),
+\[
+\sup_{0\le t\le T}|z_k(t)-z_P(t)|
+\le \frac{v_{max}}{k}\cosh(\lambda T),
+\]
+\[
+\sup_{0\le t\le T}|\theta_k(t)-\theta_P(t)|
+\le \frac{|\beta|v_{max}}{k}\Phi_\lambda(T),
+\]
+and therefore, for the corresponding planar trajectories,
+\[
+\boxed{
+\sup_{0\le t\le T}\|x_k(t)-x_P(t)\|
+\le \frac{v_{max}}{k}
+\left[\cosh(\lambda T)+R|\beta|\Phi_\lambda(T)\right].
+}
+\]
+In particular, this is an explicit \(O(1/k)\) finite-horizon convergence estimate. It does not assert a uniform-in-time bound as \(T\to\infty\).
 
-A valid proof must establish a robust scalar-filter estimate with *different, state-coupled inputs*, rather than insert the constant-input bound from Theorem 4.4. One route is to derive a differential inequality for the clearance error and phase error jointly, isolate the high-gain boundary-layer residual, and then apply Grönwall. The constants and all switching cases (before and after the projected trajectory reaches the boundary) must be explicit.
+### Proof
+
+Write \(p=z_P\), and define a comparison filter \(y\) driven by the *projected trajectory's* radial input:
+\[
+\dot y=-\min\{v(\theta_P(t)),ky\},\qquad y(0)=z_0.
+\]
+Because \(0<v(\theta_P(t))\le v_{max}\), the projected clearance \(p\) and comparison filter satisfy
+\[
+0\le y(t)-p(t)\le v_{max}/k.
+\]
+To see this, while \(p>0\), one has \(\dot y\ge\dot p=-v(\theta_P)\), hence \(y-p\ge0\). Whenever \(y-p\ge v_{max}/k\), then \(ky\ge v_{max}\ge v(\theta_P)\), so \(\dot y=\dot p\) and the difference cannot increase. Once \(p=0\), \(y\) is nonincreasing and nonnegative, so the same upper bound persists.
+
+Next compare \(z_k\) with \(y\). The map \(g(z,v)=-\min\{v,kz\}\) is nonincreasing in \(z\) and 1-Lipschitz in \(v\). The scalar comparison inequality (or the upper Dini derivative of the absolute difference) gives
+\[
+|z_k(t)-y(t)|
+\le \int_0^t|v(\theta_k(s))-v(\theta_P(s))|\,ds
+\le |a|\int_0^t|\theta_k(s)-\theta_P(s)|\,ds.
+\]
+Combining the two comparisons, with
+\(E(t)=|z_k(t)-z_P(t)|\) and
+\(Q(t)=|\theta_k(t)-\theta_P(t)|\), yields
+\[
+E(t)\le \frac{v_{max}}{k}+|a|\int_0^t Q(s)\,ds.
+\]
+The angular equations give the exact relation
+\[
+Q(t)\le |\beta|\int_0^t E(s)\,ds.
+\]
+Substitution and reversal of integration order imply
+\[
+E(t)\le A+|a\beta|\int_0^t(t-s)E(s)\,ds,
+\qquad A=v_{max}/k.
+\]
+The Volterra comparison inequality has solution bound
+\[
+E(t)\le A\cosh(\sqrt{|a\beta|}\,t).
+\]
+Integrating the angular inequality then gives
+\[
+Q(t)\le |\beta|A\Phi_\lambda(t).
+\]
+Finally, since both radii lie in \([0,R]\), the polar-coordinate chord estimate gives
+\[
+\|x_k-x_P\|
+\le |z_k-z_P|+R|\theta_k-\theta_P|.
+\]
+Combining the estimates proves the result. \(\square\)
+
+### Interpretation and limits
+
+- The proof handles the feedback loop explicitly: angular mismatch perturbs radial speed, while clearance mismatch creates angular mismatch.
+- The comparison filter \(y\) separates the ordinary high-gain boundary-layer lag from the additional coupling error.
+- The rate is \(O(1/k)\) on every fixed horizon, with an explicit horizon-dependent constant.
+- The \(\cosh(\lambda T)\) and \(\Phi_\lambda(T)\) factors do not establish an infinite-horizon bound. Whether this particular model admits a sharper global estimate remains a separate question.
+- The theorem is specific to this polar disk model, sinusoidal angular dependence in radial speed, and clearance-affine angular speed. It is not a result for arbitrary coupled vector fields or arbitrary curved safe sets.
 
 ## 5. Counterexample target: no uniform-in-time estimate
 
@@ -79,15 +153,15 @@ Even if a finite-horizon \(C_T/k\) estimate holds, a uniform-in-time estimate is
 
 A useful next test is to replace \(\Omega+\beta z\) by a smooth phase law \(b(\theta,z)\) whose boundary restriction \(b(\theta,0)\) has an expanding phase direction. Then determine whether an initial \(O(1/k)\) phase offset can grow to order one. This should be treated as a counterexample construction task, not as an established result.
 
-## 6. Acceptance criteria for a theorem
+## 6. Requirements for broader generalizations
 
 A future theorem should state:
 - the exact domain and barrier convention;
 - regularity and uniform bounds for the coupled polar vector field;
-- strict inward clearance speed, if required;
+- strict positive outward radial speed, if required;
 - the solution concept at the projected boundary;
 - constants uniform in \(k\) on each fixed horizon;
 - whether the result is finite-horizon or uniform-in-time;
 - a separate argument for any infinite-horizon claim.
 
-**Current conclusion:** the coupled model is well-posed as a research target, but no convergence theorem or counterexample is claimed in this note. The central unresolved task is the coupled-input comparison estimate.
+**Current conclusion:** Theorem 4.8 establishes an explicit finite-horizon \\(O(1/k)\\) bound for the stated coupled model. Uniform-in-time convergence and extensions to more general coupling remain open.
