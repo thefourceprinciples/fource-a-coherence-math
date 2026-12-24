@@ -2,7 +2,7 @@
 
 ## Result
 
-For the punctured closed ball
+For the closed ball
 \[
 S=\{x\in\mathbb R^n:0<\|x\|\le R\},
 \]
