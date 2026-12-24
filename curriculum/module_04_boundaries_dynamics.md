@@ -273,6 +273,100 @@ Taking the supremum over \(t\in[0,T]\) proves the estimate. \(\square\)
 **Interpretation and limitations.** The radial safety-filter error remains \(O(1/k)\). State-dependent angular speed converts radial mismatch into phase mismatch; Lipschitz continuity controls that coupling, producing a finite-horizon bound that grows at most as \(e^{LRT}\). This estimate does not provide a time-uniform bound as \(T\to\infty\) when \(L>0\). It also does not cover arbitrary tangential vector fields, non-Lipschitz angular laws, or general curved boundaries. The nonzero initial radius is required because \(h(x)=R-\|x\|\) and \(x/\|x\|\) are undefined or nonsmooth at the origin.
 
 
+### Theorem 4.9: Finite-Horizon Convergence under Lipschitz Angular Coupling
+
+This result replaces the particular angular laws in Theorems 4.7–4.8 with a general Lipschitz angular dynamics law. The radial speed may depend on angle, but not on clearance.
+
+Let
+\[
+S=\{x\in\mathbb R^2:0<\|x\|\le R\},\qquad h(x)=R-\|x\|,
+\]
+and write \(z=R-r\) for radial clearance and \(\theta\in\mathbb R\) for a continuous polar-angle lift. Consider the nominal field
+\[
+f(r,\theta)=v(\theta)e_r+r\,b(\theta,z)e_\theta,
+\]
+where \(e_r=(\cos\theta,\sin\theta)\) and \(e_\theta=(-\sin\theta,\cos\theta)\). Assume:
+- \(0<v_{\min}\le v(\theta)\le v_{\max}<\infty\) for every \(\theta\);
+- \(v\) is globally \(L_v\)-Lipschitz;
+- \(b:\mathbb R\times[0,R]\to\mathbb R\) is globally \(L_b\)-Lipschitz in the \(\ell^1\) metric:
+  \[
+  |b(\theta_1,z_1)-b(\theta_2,z_2)|
+  \le L_b(|\theta_1-\theta_2|+|z_1-z_2|).
+  \]
+
+For any common initial state with \(0\le z_0<R\) and angle \(\theta_0\), let \((z_k,\theta_k)\) be the Euclidean CBF-QP trajectory with gain \(k>0\), and let \((z_P,\theta_P)\) be the projected dynamical system (PDS) trajectory. Then, for every finite \(T\ge0\),
+\[
+\boxed{
+\sup_{0\le t\le T}\|x_k(t)-x_P(t)\|
+\le
+\frac{\max\{1,R\}\,v_{\max}}{k}
+\exp((L_v+L_b)T).
+}
+\]
+Thus the trajectories converge uniformly on every fixed finite horizon at rate \(O(1/k)\).
+
+**Proof.** Since the barrier gradient is \(-e_r\), the CBF constraint clips only the outward radial component. The two systems therefore satisfy
+\[
+\begin{aligned}
+\dot z_k&=-\min\{v(\theta_k),kz_k\},&
+\dot\theta_k&=b(\theta_k,z_k),\\
+\dot z_P&=-v(\theta_P)\quad(z_P>0),&
+\dot z_P&=0\quad(z_P=0),&
+\dot\theta_P&=b(\theta_P,z_P).
+\end{aligned}
+\]
+All clearances remain in \([0,R)\).
+
+First define a comparison clearance \(y\) driven by the PDS angular path:
+\[
+\dot y=-\min\{v(\theta_P(t)),ky\},\qquad y(0)=z_0.
+\]
+Writing \(p=z_P\), comparison gives \(y\ge p\). Moreover,
+\[
+0\le y(t)-p(t)\le \frac{v_{\max}}{k}.
+\]
+Indeed, while \(p>0\), \(y-p\) cannot cross below zero because \(-\min(v(\theta_P),ky)\ge-v(\theta_P)=\dot p\). If \(y-p\ge v_{\max}/k\), then \(ky\ge v_{\max}\ge v(\theta_P)\), so the two clearance derivatives agree and the difference cannot increase. Once \(p=0\), \(y\) is nonincreasing and nonnegative, so the same bound persists.
+
+Next set
+\[
+E(t)=|z_k(t)-z_P(t)|,\qquad
+Q(t)=|\theta_k(t)-\theta_P(t)|.
+\]
+The scalar map \(g(z,q)=-\min\{q,kz\}\) is nonincreasing in \(z\) and 1-Lipschitz in \(q\). The standard scalar contraction estimate for two solutions driven by \(q_k(t)=v(\theta_k(t))\) and \(q_P(t)=v(\theta_P(t))\) yields
+\[
+|z_k(t)-y(t)|
+\le\int_0^t|q_k(s)-q_P(s)|\,ds
+\le L_v\int_0^t Q(s)\,ds.
+\]
+Combining this with the comparison-clearance bound gives
+\[
+E(t)\le \frac{v_{\max}}{k}+L_v\int_0^tQ(s)\,ds.
+\]
+The angular equations and the Lipschitz assumption on \(b\) give
+\[
+Q(t)\le L_b\int_0^t(E(s)+Q(s))\,ds.
+\]
+For \(U(t)=E(t)+Q(t)\), these inequalities imply
+\[
+U(t)\le \frac{v_{\max}}{k}
+ +(L_v+L_b)\int_0^tU(s)\,ds.
+\]
+Grönwall's inequality therefore gives
+\[
+U(t)\le\frac{v_{\max}}{k}e^{(L_v+L_b)t}.
+\]
+Finally, since both radii lie in \([0,R]\), the polar-coordinate chord estimate gives
+\[
+\|x_k-x_P\|
+\le |r_k-r_P|+R|\theta_k-\theta_P|
+=E+RQ
+\le\max\{1,R\}U.
+\]
+Taking the supremum over \(0\le t\le T\) proves the claimed bound. \(\square\)
+
+**Scope and limitations.** The theorem permits arbitrary globally Lipschitz angular laws depending on both angle and clearance, and positive bounded Lipschitz radial speed depending on angle. It does not permit radial speed to depend on clearance; that dependence can destroy the monotonicity used in the scalar comparison argument and requires additional structural assumptions. The estimate is finite-horizon only and generally grows with \(T\); it is not a uniform-in-time convergence theorem. It is a result for this polar disk model, not for arbitrary safe sets or arbitrary vector fields. The origin is excluded because the radial barrier and polar coordinates are singular there.
+
+
 ## 5. Worked Example: Gradient Descent on a Bounded Interval
 Consider $K = [0, 10] \subset \mathbb{R}$ and distortion energy $E(x) = \frac{1}{2}(x - 14)^2$, so the unconstrained gradient descent vector field is $-F(x) = -\nabla E(x) = -(x - 14) = 14 - x$.
 * At $x = 6 \in \operatorname{int}(K)$: $N_K(6) = \{0\}$, so $\dot{x} = 14 - 6 = +8$ (moves unimpeded toward $10$).
