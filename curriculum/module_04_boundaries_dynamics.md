@@ -273,6 +273,75 @@ Taking the supremum over \(t\in[0,T]\) proves the estimate. \(\square\)
 **Interpretation and limitations.** The radial safety-filter error remains \(O(1/k)\). State-dependent angular speed converts radial mismatch into phase mismatch; Lipschitz continuity controls that coupling, producing a finite-horizon bound that grows at most as \(e^{LRT}\). This estimate does not provide a time-uniform bound as \(T\to\infty\) when \(L>0\). It also does not cover arbitrary tangential vector fields, non-Lipschitz angular laws, or general curved boundaries. The nonzero initial radius is required because \(h(x)=R-\|x\|\) and \(x/\|x\|\) are undefined or nonsmooth at the origin.
 
 
+
+### Theorem 4.8: Finite-Horizon Convergence with Coupled Radial–Tangential Dynamics
+
+This theorem introduces genuine two-way coupling: the outward radial speed depends on angle, while angular speed depends on radius. The filtered and projected trajectories can therefore develop different radial and angular coordinates, which feed back into one another.
+
+Let
+\[
+S=\{x\in\mathbb R^2:\|x\|\le R\},\qquad h(x)=R-\|x\|,
+\]
+and write \(e_r(\theta)=(\cos\theta,\sin\theta)\), \(J=\begin{pmatrix}0&-1\\1&0\end{pmatrix}\). On the punctured disk, consider
+\[
+f(x)=v(\theta)e_r(\theta)+\Omega(r)Jx,\qquad r=\|x\|.
+\]
+Assume \(v\) is periodic and \(A\)-Lipschitz in its angular argument, \(0<m\le v(\theta)\le M\), and \(\Omega\) is \(B\)-Lipschitz on \([r_0,R]\). Both systems start at the same \(x_0\) with \(0<r_0=\|x_0\|\le R\). Let \(x_k\) be the Euclidean CBF-QP trajectory with gain \(k>0\), and \(x_P\) the projected trajectory.
+
+Then, for every finite \(T\ge0\),
+\[
+\boxed{\sup_{0\le t\le T}\|x_k(t)-x_P(t)\|
+\le \frac{(1+R)M}{k}\exp((A+B)T).}
+\]
+Thus the coupled trajectories converge at rate \(O(1/k)\) on every fixed finite horizon. The estimate is not uniform as \(T\to\infty\).
+
+**Proof.** Use continuous polar-angle lifts with the same initial angle and define clearances \(z_i=R-r_i\), \(i\in\{k,P\}\). Since \(Jx\) is orthogonal to \(e_r\), the CBF-QP changes only the radial component. Its polar equations are
+\[
+\dot z_k=-\min\{v(\theta_k),kz_k\},\qquad
+\dot\theta_k=\Omega(R-z_k).
+\]
+The PDS equations are
+\[
+\dot z_P=
+\begin{cases}
+-v(\theta_P),&z_P>0,\\
+0,&z_P=0,
+\end{cases}
+\qquad
+\dot\theta_P=\Omega(R-z_P).
+\]
+Both radii are nondecreasing, so they remain in \([r_0,R]\).
+
+Set \(d=|z_k-z_P|\), \(q=|\theta_k-\theta_P|\). The scalar boundary-layer comparison gives
+\[
+d(t)\le \frac{M}{k}+\int_0^t|v(\theta_k(s))-v(\theta_P(s))|\,ds.
+\]
+Indeed, whenever \(d>M/k\), the filtered state cannot be in the unsaturated layer \(kz_k<v(\theta_k)\), since that would imply \(z_k<M/k\) and hence \(d<M/k\). Outside that layer, the upper Dini derivative of \(d\) is bounded by the difference of the two radial inputs; when the PDS is on the boundary, its clearance is stationary and the filtered clearance cannot increase \(d\). Integrating this comparison yields the displayed inequality.
+
+The Lipschitz assumptions now give, almost everywhere,
+\[
+\dot q\le B|r_k-r_P|=Bd,
+\qquad
+|v(\theta_k)-v(\theta_P)|\le Aq.
+\]
+Consequently,
+\[
+d(t)\le \frac{M}{k}+A\int_0^tq(s)\,ds,\qquad
+q(t)\le B\int_0^td(s)\,ds.
+\]
+For \(W=d+q\), we obtain
+\[
+W(t)\le\frac{M}{k}+(A+B)\int_0^tW(s)\,ds.
+\]
+Gronwall's inequality gives \(W(t)\le(M/k)e^{(A+B)t}\). Finally,
+\[
+\|x_k-x_P\|\le |r_k-r_P|+R|\theta_k-\theta_P|
+=d+Rq\le(1+R)W,
+\]
+which proves the bound. \(\square\)
+
+**Interpretation and limitations.** The feedback loop is explicit: radius mismatch changes angular speed, and phase mismatch changes radial speed. Lipschitz regularity prevents this feedback from destroying finite-horizon convergence, but Grönwall permits exponential growth in the horizon. The constant is conservative and is not claimed sharp. This theorem is restricted to the stated disk model, positive angle-dependent radial drive, and radius-dependent scalar angular law; it is not a theorem for arbitrary coupled vector fields. The origin is excluded.
+
 ## 5. Worked Example: Gradient Descent on a Bounded Interval
 Consider $K = [0, 10] \subset \mathbb{R}$ and distortion energy $E(x) = \frac{1}{2}(x - 14)^2$, so the unconstrained gradient descent vector field is $-F(x) = -\nabla E(x) = -(x - 14) = 14 - x$.
 * At $x = 6 \in \operatorname{int}(K)$: $N_K(6) = \{0\}$, so $\dot{x} = 14 - 6 = +8$ (moves unimpeded toward $10$).
