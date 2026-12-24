@@ -20,10 +20,10 @@ S=\{x\in\mathbb R^2:\|x\|\le R\},\qquad z=R-r,\quad x=r(\cos\theta,\sin\theta).
 \]
 Take constants \(c>|a|>0\), \(\Omega\in\mathbb R\), and \(\beta\ne0\), and define
 \[
-f(r,\theta)=-(c+a\sin\theta)\,e_r
+f(r,\theta)=(c+a\sin\theta)\,e_r
               +r(\Omega+\beta(R-r))\,e_\theta.
 \]
-Here \(e_r=(\cos\theta,\sin\theta)\) and \(e_\theta=(-\sin\theta,\cos\theta)\). The sign convention makes the radial drift strictly inward; replace \(f\) by its outward counterpart if using the barrier convention \(h=R-r\). To avoid ambiguity, the equations below are stated directly in clearance coordinates with a positive inward clearance speed \(v(\theta)=c+a\sin\theta\).
+Here \\(e_r=(\\cos\\theta,\\sin\\theta)\\) and \\(e_\\theta=(-\\sin\\theta,\\cos\\theta)\\). The radial drift is strictly outward, with speed \\(v(\\theta)=c+a\\sin\\theta\\). Thus clearance \\(z=R-r\\) decreases until the projected trajectory reaches the boundary; the CBF filter caps that outward speed at \\(kz\\).
 
 The projected dynamics are
 \[
