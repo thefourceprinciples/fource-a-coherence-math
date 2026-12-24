@@ -153,12 +153,12 @@ Even if a finite-horizon \(C_T/k\) estimate holds, a uniform-in-time estimate is
 
 A useful next test is to replace \(\Omega+\beta z\) by a smooth phase law \(b(\theta,z)\) whose boundary restriction \(b(\theta,0)\) has an expanding phase direction. Then determine whether an initial \(O(1/k)\) phase offset can grow to order one. This should be treated as a counterexample construction task, not as an established result.
 
-## 6. Acceptance criteria for a theorem
+## 6. Requirements for broader generalizations
 
 A future theorem should state:
 - the exact domain and barrier convention;
 - regularity and uniform bounds for the coupled polar vector field;
-- strict inward clearance speed, if required;
+- strict positive outward radial speed, if required;
 - the solution concept at the projected boundary;
 - constants uniform in \(k\) on each fixed horizon;
 - whether the result is finite-horizon or uniform-in-time;
