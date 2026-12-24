@@ -1,0 +1,37 @@
+name: Module 4 numerical experiments
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - "src/coherence_math/dynamics.py"
+      - "tests/test_dynamics.py"
+      - "experiments/module_04_convergence.py"
+      - ".github/workflows/module-04-experiments.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  module-04:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: "pip"
+      - name: Install package and test dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -e ".[dev]"
+      - name: Run test suite
+        run: python -m pytest
+      - name: Run Module 4 gain sweep and timestep refinement
+        run: python experiments/module_04_convergence.py --output-dir artifacts/module_04
+      - name: Upload experiment outputs
+        uses: actions/upload-artifact@v4
+        with:
+          name: module-04-numerical-results
+          path: artifacts/module_04/
+          if-no-files-found: error
