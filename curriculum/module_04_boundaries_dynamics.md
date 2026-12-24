@@ -160,6 +160,56 @@ whose maximum on \([0,q]\) occurs at \(s=q\) and is \((c/k)qe^{-q}\le c/(ek)\). 
 
 **Scope.** The estimate is exact for a flat boundary, constant outward normal drift, and Euclidean CBF-QP filtering. It supplies a rigorous benchmark and a rate of order \(1/k\). It does not establish the same rate—or even general trajectory convergence—for curved safe sets or state-dependent vector fields.
 
+### Theorem 4.5: Finite-Horizon Trajectory Error for a Spherical Boundary
+
+This result extends the exact trajectory estimate to a curved safe boundary, under a radial-symmetry assumption.
+
+Let
+\[
+S=\{x\in\mathbb R^n:0<\|x\|\le R\},\qquad h(x)=R-\|x\|,
+\]
+and consider the constant-speed radial outward nominal field
+\[
+f(x)=c\frac{x}{\|x\|},\qquad c>0.
+\]
+For gain \(k>0\), let \(x_k(t)\) solve the Euclidean CBF-QP
+\[
+\dot x_k=\arg\min_u\tfrac12\|u-f(x_k)\|^2
+\quad\text{s.t.}\quad
+\nabla h(x_k)^Tu\ge-kh(x_k),
+\]
+from any initial state \(x_0\in S\). Let \(x_P(t)\) be the projected dynamical system with the same initial state. Then, for every \(t\ge0\),
+\[
+\boxed{\|x_k(t)-x_P(t)\|\le\frac{c}{ek}.}
+\]
+In particular, the convergence is uniform on every finite time interval with an explicit \(O(1/k)\) rate.
+
+**Proof.** Write \(r=\|x\|\) and \(n=x/r\). Along the trajectories, the direction \(n\) remains constant because both the nominal and filtered velocities are radial. Since \(\nabla h=-n\), the CBF constraint is
+\[
+-n^Tu\ge-k(R-r),\quad\text{equivalently}\quad n^Tu\le k(R-r).
+\]
+The Euclidean projection of \(cn\) onto this half-space is
+\[
+u_k=\min\{c,k(R-r_k)\}\,n.
+\]
+Consequently, with the clearance coordinate \(z_k=R-r_k\),
+\[
+\dot z_k=-\min\{c,kz_k\}=\max\{-c,-kz_k\}.
+\]
+For the PDS, the radial coordinate moves outward at speed \(c\) until it reaches the sphere and is then projected to zero normal velocity. Thus
+\[
+z_P(t)=\max\{z_0-ct,0\},\qquad z_0=R-\|x_0\|.
+\]
+These are exactly the scalar dynamics and initial clearance of Theorem 4.4. Its bound gives
+\[
+|z_k(t)-z_P(t)|\le c/(ek).
+\]
+Because the two trajectories remain on the same ray, their Euclidean distance is precisely this radial-coordinate difference. This proves the result. \(\square\)
+
+**Scope and limitation.** The boundary is genuinely curved (a sphere), but the vector field is specially aligned with its radial normal and has constant magnitude. The theorem does not cover tangential drift, non-radial state dependence, general curved hypersurfaces, or interactions between curvature and tangential motion. The function \(R-\|x\|\) is not differentiable at the sphere's center; the theorem is stated on the punctured ball and the initial state is therefore required to be nonzero. This is a curved-boundary benchmark, not a general curved-boundary convergence theorem.
+
+---
+
 ## 5. Worked Example: Gradient Descent on a Bounded Interval
 Consider $K = [0, 10] \subset \mathbb{R}$ and distortion energy $E(x) = \frac{1}{2}(x - 14)^2$, so the unconstrained gradient descent vector field is $-F(x) = -\nabla E(x) = -(x - 14) = 14 - x$.
 * At $x = 6 \in \operatorname{int}(K)$: $N_K(6) = \{0\}$, so $\dot{x} = 14 - 6 = +8$ (moves unimpeded toward $10$).
