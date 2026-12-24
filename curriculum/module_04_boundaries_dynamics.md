@@ -210,6 +210,66 @@ Because the two trajectories remain on the same ray, their Euclidean distance is
 
 ---
 
+
+
+### Theorem 4.6: Spherical Boundary with Uniform Rotational Tangential Drift
+
+This result adds a nonzero tangential component to the radial spherical model. It remains a structured two-dimensional special case, not a theorem for arbitrary tangential or state-dependent dynamics.
+
+Let
+\[
+S=\{x\in\mathbb R^2:\|x\|\le R\},\qquad
+h(x)=R-\|x\|,\qquad R>0,
+\]
+and let \(J=\begin{pmatrix}0&-1\\1&0\end{pmatrix}\). For constants \(c>0\) and \(\omega\in\mathbb R\), define the nominal field on \(x\ne0\) by
+\[
+f(x)=c\frac{x}{\|x\|}+\omega Jx.
+\]
+For gain \(k>0\), let \(x_k(t)\) follow the Euclidean CBF-QP filter
+\[
+\dot x_k=\arg\min_u\tfrac12\|u-f(x_k)\|^2
+\quad\text{s.t.}\quad
+\nabla h(x_k)^Tu\ge-kh(x_k),
+\]
+and let \(x_P(t)\) be the projected dynamical system with the same initial state \(x_0\ne0\), \(\|x_0\|\le R\). Then
+\[
+\boxed{\|x_k(t)-x_P(t)\|\le\frac{c}{ek}\quad\text{for every }t\ge0.}
+\]
+In particular, the CBF trajectories converge uniformly to the PDS trajectories on every finite time interval at rate \(O(1/k)\).
+
+**Proof.** Write \(r=\|x\|\), \(n=x/r\), and \(z=R-r\). Since \(Jx\) is orthogonal to \(x\), we have \(n^T Jx=0\), and \(\nabla h=-n\). The CBF constraint is therefore
+\[
+n^Tu\le kz.
+\]
+The nominal field decomposes orthogonally into radial and tangential components:
+\[
+f(x)=cn+\omega Jx.
+\]
+Projection onto the half-space changes only the radial component, yielding
+\[
+\dot x_k=\min(c,kz_k)n_k+\omega Jx_k.
+\]
+Consequently, the polar equations are
+\[
+\dot r_k=\min(c,k(R-r_k)),\qquad \dot\theta_k=\omega.
+\]
+For the PDS, projection onto the tangent cone removes the outward radial component at the boundary but preserves the tangential component:
+\[
+\dot r_P=
+\begin{cases}
+c,&r_P<R,\\
+0,&r_P=R,
+\end{cases}
+\qquad \dot\theta_P=\omega.
+\]
+Thus both trajectories have the same angular coordinate at every time, while their clearances \(z_k=R-r_k\) and \(z_P=R-r_P\) obey exactly the scalar dynamics in Theorem 4.4:
+\[
+\dot z_k=\max(-c,-kz_k),\qquad
+z_P(t)=\max(z_0-ct,0).
+\]
+Theorem 4.4 gives \(|z_k(t)-z_P(t)|\le c/(ek)\). Because the angular coordinates coincide, the Euclidean distance between the trajectories is exactly the absolute difference of their radii, hence exactly \(|z_k-z_P|\). This proves the bound. \(\square\)
+
+**Scope and limitations.** The theorem permits nonzero tangential motion, but only uniform rotation \(\omega Jx\), whose angular velocity is identical in the filtered and projected systems. The radial speed \(c\) is constant, the boundary is a circle, and the filter uses Euclidean projection. The result does not cover nonuniform angular velocity, tangential fields that depend arbitrarily on state, general curved boundaries, or coupled radial/tangential dynamics. The origin is excluded because \(R-\|x\|\) and \(x/\|x\|\) are not differentiable/defined there; the outward radial component ensures trajectories starting at nonzero radius remain away from it.
 ## 5. Worked Example: Gradient Descent on a Bounded Interval
 Consider $K = [0, 10] \subset \mathbb{R}$ and distortion energy $E(x) = \frac{1}{2}(x - 14)^2$, so the unconstrained gradient descent vector field is $-F(x) = -\nabla E(x) = -(x - 14) = 14 - x$.
 * At $x = 6 \in \operatorname{int}(K)$: $N_K(6) = \{0\}$, so $\dot{x} = 14 - 6 = +8$ (moves unimpeded toward $10$).
