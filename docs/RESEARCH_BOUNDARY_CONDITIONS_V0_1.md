@@ -66,7 +66,22 @@ These are project constraints, not optional productivity advice.
 - When acute distress or immediate safety concerns arise, pause speculative research and project expansion. Address immediate human safety first; do not use metaphysical speculation to explain or intensify the crisis.
 - The owner may stop without deleting prior work, defending the decision, or completing a handoff.
 
-## 7. Change control
+## 7. AI assistant operating protocol
+
+For every substantive project response or implementation, an AI assistant must:
+
+1. State the bounded deliverable before doing work; do not silently expand scope.
+2. Separate repository observations, verified tool results, mathematical deductions, assumptions, hypotheses, and speculation.
+3. Distinguish proposed, authored, committed, tested, merged, and deployed work. Never collapse these states.
+4. Never cite its own prior output, another model output, or repeated conversation as independent evidence.
+5. Identify missing source material and uncertainty instead of filling gaps with plausible detail.
+6. Stop at the requested milestone. Ask before opening a new workstream or adding obligations.
+7. When a contradiction, failed test, or unsupported claim is found, surface it before proceeding.
+8. During acute distress or safety concerns, do not intensify metaphysical narratives or use project work as a substitute for immediate human support.
+
+These rules constrain the assistant's conduct in this collaboration; they do not make the assistant infallible or guarantee that every error will be detected.
+
+## 8. Change control
 
 These boundaries may only be changed through a versioned amendment that:
 1. identifies the exact boundary being changed;
@@ -77,7 +92,7 @@ These boundaries may only be changed through a versioned amendment that:
 
 An AI assistant may propose an amendment but may not approve or silently weaken it. In case of ambiguity, the stricter boundary applies.
 
-## 8. Initial stop conditions
+## 9. Initial stop conditions
 
 Pause confirmatory claims and return the relevant work to review if any of the following occurs:
 - a claim has no traceable provenance;
@@ -88,6 +103,6 @@ Pause confirmatory claims and return the relevant work to review if any of the f
 - a metaphysical interpretation is being presented as an empirical discovery;
 - project work is worsening the owner's immediate safety or materially displacing essential needs.
 
-## 9. Version record
+## 10. Version record
 
 - **0.1:** Initial boundary conditions; adds a standard-library claim completeness gate and tests. No scientific claim is validated by adoption of this document.
