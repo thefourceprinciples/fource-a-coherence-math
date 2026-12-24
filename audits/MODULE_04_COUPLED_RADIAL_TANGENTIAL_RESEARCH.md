@@ -39,7 +39,7 @@ The high-gain CBF-filtered dynamics are
 \]
 Both start from the same \((z_0,\theta_0)\), with \(z_0\in[0,R)\). These equations define the comparison problem directly; they also fix the sign convention independently of a particular barrier implementation.
 
-The coupling is genuine when \(a\beta\ne0\): angular phase changes the clearance speed, while clearance changes angular speed. The lower and upper speed bounds are
+The coupling is genuine when \(a\beta\ne0\): angular phase changes the clearance speed, while clearance changes angular speed. The lower and upper outward-speed bounds are
 \[
 0<v_{min}:=c-|a|\le v(\theta)\le c+|a|=:v_{max}.
 \]
