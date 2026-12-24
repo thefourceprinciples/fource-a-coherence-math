@@ -210,6 +210,69 @@ Because the two trajectories remain on the same ray, their Euclidean distance is
 
 ---
 
+### Theorem 4.6: Spherical Boundary with Uniform Rotational Tangential Drift
+
+Let \(S=\{x\in\mathbb R^2:\|x\|\le R\}\), \(h(x)=R-\|x\|\), and \(J=\begin{pmatrix}0&-1\\1&0\end{pmatrix}\). For \(c>0\) and constant \(\omega\in\mathbb R\), set \(f(x)=c x/\|x\|+\omega Jx\). For any nonzero safe initial state, the Euclidean CBF-QP trajectory and PDS trajectory satisfy
+\[
+\|x_k(t)-x_P(t)\|\le c/(ek)\qquad(t\ge0).
+\]
+
+**Proof.** Put \(r=\|x\|\), \(n=x/r\), and \(z=R-r\). Since \(n^TJx=0\), the CBF constraint \(\nabla h^Tu\ge-kh\) is \(n^Tu\le kz\). Euclidean projection therefore clips only the radial component:
+\[
+\dot x_k=\min(c,kz_k)n_k+\omega Jx_k.
+\]
+In polar coordinates, \(\dot r_k=\min(c,k(R-r_k))\) and \(\dot\theta_k=\omega\). The PDS has the same angular equation and radial velocity \(c\) in the interior, zero at the boundary. Both clearances consequently satisfy the scalar dynamics of Theorem 4.4. Their radial difference is at most \(c/(ek)\); since their angles coincide, this is also their Euclidean distance. \(\square\)
+
+**Scope.** This permits uniform rotational tangential motion only. It does not cover state-dependent angular velocity or arbitrary coupled dynamics. The origin is excluded because the distance barrier is nonsmooth there.
+
+### Theorem 4.7: Finite-Horizon Bound with State-Dependent Angular Velocity
+
+This theorem allows the tangential angular speed to depend on position. Unlike Theorems 4.4–4.6, the CBF-filtered and PDS trajectories need not maintain the same angular coordinate. The result is therefore finite-horizon, with a Grönwall growth factor.
+
+Let \(S=\{x\in\mathbb R^2:\|x\|\le R\}\), \(h(x)=R-\|x\|\), \(J=\begin{pmatrix}0&-1\\1&0\end{pmatrix}\), and
+\[
+f(x)=c\frac{x}{\|x\|}+\omega(x)Jx,\qquad c>0.
+\]
+Assume \(x_0\ne0\), \(\|x_0\|\le R\), and \(\omega\) is \(L\)-Lipschitz on the annulus \(\mathcal A=\{x:r_0\le\|x\|\le R\}\), where \(r_0=\|x_0\|>0\). Let \(x_k\) be the Euclidean CBF-QP trajectory with gain \(k>0\), and \(x_P\) the PDS trajectory, both initialized at \(x_0\). Then for every finite \(T\ge0\),
+\[
+\boxed{\sup_{0\le t\le T}\|x_k(t)-x_P(t)\|
+\le \frac{c}{ek}\exp(LRT).}
+\]
+
+**Proof.** Write the trajectories in polar coordinates with continuous angle lifts and the same initial angle:
+\[
+x_i(t)=r_i(t)(\cos\theta_i(t),\sin\theta_i(t)),\quad i\in\{k,P\}.
+\]
+The radial dynamics are unaffected by the tangential term, because \(Jx\) is orthogonal to \(x\). Thus Theorem 4.4 gives
+\[
+|r_k(t)-r_P(t)|\le\delta,\qquad \delta=\frac{c}{ek}.
+\]
+Both radii are nondecreasing and at least \(r_0\), so both trajectories remain in \(\mathcal A\). Their angular equations are
+\[
+\dot\theta_k=\omega(x_k),\qquad \dot\theta_P=\omega(x_P).
+\]
+Let \(q(t)=|\theta_k(t)-\theta_P(t)|\). Absolute continuity and Lipschitz continuity imply, almost everywhere,
+\[
+\dot q(t)\le L\|x_k(t)-x_P(t)\|
+\le L\bigl(|r_k-r_P|+R q(t)\bigr)
+\le L(\delta+Rq(t)).
+\]
+With \(q(0)=0\), Grönwall's inequality yields
+\[
+q(t)\le\frac{\delta}{R}\bigl(e^{LRt}-1\bigr)
+\]
+(for \(L=0\), this is interpreted by continuity as \(q(t)=0\)). Finally,
+\[
+\|x_k-x_P\|
+\le |r_k-r_P|+R q(t)
+\le\delta+\delta(e^{LRt}-1)
+=\delta e^{LRt}.
+\]
+Taking the supremum over \(t\in[0,T]\) proves the estimate. \(\square\)
+
+**Interpretation and limitations.** The radial safety-filter error remains \(O(1/k)\). State-dependent angular speed converts radial mismatch into phase mismatch; Lipschitz continuity controls that coupling, producing a finite-horizon bound that grows at most as \(e^{LRT}\). This estimate does not provide a time-uniform bound as \(T\to\infty\) when \(L>0\). It also does not cover arbitrary tangential vector fields, non-Lipschitz angular laws, or general curved boundaries. The nonzero initial radius is required because \(h(x)=R-\|x\|\) and \(x/\|x\|\) are undefined or nonsmooth at the origin.
+
+
 ## 5. Worked Example: Gradient Descent on a Bounded Interval
 Consider $K = [0, 10] \subset \mathbb{R}$ and distortion energy $E(x) = \frac{1}{2}(x - 14)^2$, so the unconstrained gradient descent vector field is $-F(x) = -\nabla E(x) = -(x - 14) = 14 - x$.
 * At $x = 6 \in \operatorname{int}(K)$: $N_K(6) = \{0\}$, so $\dot{x} = 14 - 6 = +8$ (moves unimpeded toward $10$).
