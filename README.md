@@ -30,6 +30,7 @@ $$x \star_K y = R_K\!\left(\Pi_K(m(x, y))\right)$$
 ## Repository Map
 
 ### 1. Academic Preprints, Benchmarks & Falsification Protocol
+* <a href="docs/RESEARCH_BOUNDARY_CONDITIONS_V0_1.md"><code>docs/RESEARCH_BOUNDARY_CONDITIONS_V0_1.md</code></a> — Version 0.1 epistemic, experimental, AI-collaboration, and human-safety boundary conditions, with a non-promoting claim gate.
 * <a href="paper/PAPER_01_PREPRINT.tex"><code>paper/PAPER_01_PREPRINT.tex</code></a> &mdash; <strong>Paper I:</strong> <em>Constrained Relational Persistence: Toward an Operational Algebra of Structural Survival Under Transformation</em> (auto-compiled to PDF via GitHub Actions).
 * <a href="paper/PAPER_02_PREPRINT.tex"><code>paper/PAPER_02_PREPRINT.tex</code></a> &mdash; <strong>Paper II:</strong> <em>Cross-Domain Benchmarks of Constrained Relational Persistence Across Dynamical, Network, and Cellular Systems</em> (auto-compiled to PDF via GitHub Actions).
 * <a href="paper/PAPER_03_PREPRINT.tex"><code>paper/PAPER_03_PREPRINT.tex</code></a> &mdash; <strong>Paper III:</strong> <em>Epistemic Invariance vs. Ontic Structural Realism: Bounding Ontology Under Constrained Relational Persistence</em> (auto-compiled to PDF via GitHub Actions).
