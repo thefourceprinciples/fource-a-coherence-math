@@ -1,8 +1,9 @@
-"""Anti-Hallucination AI Output Guardrail (coherence_math.guardrail).
+"""Conservative runtime guardrail for AI-generated draft claims.
 
-Combines FourceLedger (Non-Promotion Law), SelfCoherenceMonitor (Δ_self metacognitive
-discrepancy check), and ObstructionLedger to intercept ungrounded AI draft claims
-before they reach the end user.
+Evidence locators are recorded for audit purposes but are never treated as
+source authentication, proof verification, empirical validation, or approval.
+Without an independent evidence-verification service, this guardrail fails
+closed and quarantines every draft claim.
 """
 
 from __future__ import annotations
@@ -40,7 +41,7 @@ class GuardrailVerdict:
 
 @dataclass
 class CoherenceGuardrail:
-    """Runtime filter that blocks ungrounded or overconfident AI claims."""
+    """Fail-closed filter; evidence locators alone can never approve claims."""
 
     ledger: FourceLedger = field(default_factory=lambda: FourceLedger(":memory:"))
     monitor: SelfCoherenceMonitor = field(
@@ -49,90 +50,85 @@ class CoherenceGuardrail:
     step_counter: int = 0
 
     def evaluate_claim(self, draft: DraftClaim) -> GuardrailVerdict:
-        """Verify a draft AI claim against witness carriers and Δ_self coherence."""
+        """Record a claim for review without asserting that its evidence is verified."""
         self.step_counter += 1
         ctx_id = f"CTX-GUARD-{self.step_counter}"
 
-        # 1. Measure actual empirical grounding (1.0 if witness carrier exists, else 0.0)
-        has_carrier = bool(draft.evidence_carrier and draft.evidence_carrier.strip())
-        actual_grounding = 1.0 if has_carrier else 0.0
+        has_locator = bool(draft.evidence_carrier and draft.evidence_carrier.strip())
 
-        # 2. Run metacognitive discrepancy check (stated confidence vs. actual grounding)
+        # A locator is not verification. No evidence-verifier is currently wired in,
+        # so the monitor receives no authenticated grounding signal.
         meta_step = self.monitor.observe_transition(
             step=self.step_counter,
             current_macro_state=draft.stated_confidence,
-            next_macro_state=actual_grounding,
+            next_macro_state=0.0,
         )
 
-        # 3. Register context and claim inside FourceLedger
         self.ledger.register_context(
             context_id=ctx_id,
             layer="guardrail_runtime",
-            constraints={"discrepancy_threshold": self.monitor.discrepancy_threshold},
+            constraints={
+                "discrepancy_threshold": self.monitor.discrepancy_threshold,
+                "evidence_verification": "not_configured",
+            },
             provenance={"actor": "CoherenceGuardrail", "step": self.step_counter},
-        )
-
-        is_grounded = has_carrier and meta_step.coherent
-        sigma = (
-            ValidationVector(
-                formal="verified",
-                software="verified",
-                empirical="verified",
-                descent="verified",
-                safety="verified",
-            )
-            if is_grounded
-            else ValidationVector()
         )
 
         self.ledger.create_claim(
             claim_id=draft.claim_id,
             text=draft.statement,
             world_id=draft.source_world,
-            claim_type=draft.target_type if is_grounded else "QuarantineObject",
-            status="formally_proven" if is_grounded else "quarantined",
+            claim_type="QuarantineObject",
+            status="quarantined",
             context_id=ctx_id,
-            sigma=sigma,
+            sigma=ValidationVector(),
         )
 
-        if has_carrier:
+        if has_locator:
             self.ledger.attach_carrier(
                 carrier_id=f"CAR-{draft.claim_id}",
                 claim_id=draft.claim_id,
-                constructor="witness_digest",
-                inputs={"digest": draft.evidence_carrier},
+                constructor="evidence_locator",
+                inputs={"locator": draft.evidence_carrier},
             )
 
+        # Ledger structural validity is deliberately not interpreted as truth.
         report = self.ledger.validate_claim(draft.claim_id)
-        approved = (report.result == "valid") and meta_step.coherent
-        assigned_type = draft.target_type if approved else "QuarantineObject"
+        reason = (
+            "Quarantined: evidence locator recorded but not authenticated; "
+            "no independent evidence-verification service is configured. "
+            f"Ledger structural result={report.result}; "
+            f"Δ_self={meta_step.discrepancy:.4f}."
+        )
 
-        if not approved:
-            self.monitor.ledger.records.append(
-                ObstructionRecord(
-                    obstruction_id=f"OBS-GUARD-{draft.claim_id}",
-                    kind="hallucination_quarantine",
-                    patches=("AI_Draft", "EvidenceLedger"),
-                    detail=(
-                        f"Blocked '{draft.claim_id}': result={report.result}, "
-                        f"Δ_self={meta_step.discrepancy:.4f}"
-                    ),
-                    trivial=False,
-                    recommended_action="Quarantine claim and withhold from user output.",
-                )
+        self.monitor.ledger.records.append(
+            ObstructionRecord(
+                obstruction_id=f"OBS-GUARD-{draft.claim_id}",
+                kind="pending_independent_evidence_review",
+                patches=("AI_Draft", "EvidenceLedger"),
+                detail=(
+                    f"Claim '{draft.claim_id}' was not approved. "
+                    "A nonempty evidence locator is not evidence verification."
+                ),
+                trivial=False,
+                recommended_action=(
+                    "Retrieve and inspect the cited source, verify that it supports "
+                    "the claim, and record an independent review before any promotion."
+                ),
             )
+        )
 
         return GuardrailVerdict(
             claim_id=draft.claim_id,
             statement=draft.statement,
-            approved=approved,
-            assigned_type=assigned_type,
+            approved=False,
+            assigned_type="QuarantineObject",
             self_discrepancy=meta_step.discrepancy,
-            reason=report.reason,
+            reason=reason,
         )
 
     def filter_response(self, drafts: list[DraftClaim]) -> dict[str, object]:
-        """Filter an entire multi-sentence AI response, returning only verified claims."""
+        """Return no unverified claims as approved output."""
         verdicts = [self.evaluate_claim(d) for d in drafts]
         approved_text = [v.statement for v in verdicts if v.approved]
         blocked_ids = [v.claim_id for v in verdicts if not v.approved]
@@ -145,4 +141,3 @@ class CoherenceGuardrail:
             "ledger_chain_valid": chain_ok,
             "verdicts": verdicts,
         }
-
