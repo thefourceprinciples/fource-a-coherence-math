@@ -9,6 +9,7 @@ from nstcc.states import (
     density_state,
     pure_state,
     unpolarized_excited_state,
+    validate_state_basis,
 )
 
 
@@ -129,3 +130,37 @@ def test_unpolarized_state_rejects_noncanonical_basis() -> None:
 def test_density_state_direct_constructor_rejects_nonunit_trace() -> None:
     with pytest.raises(ValueError, match="unit trace"):
         DensityState("some-basis", np.eye(2, dtype=np.complex128))
+
+
+def test_state_basis_validator_accepts_matching_identity() -> None:
+    state = pure_state(np.array([1, 0, 0, 0, 0, 0]), NI60_J0_J2_BASIS)
+    validate_state_basis(state, NI60_J0_J2_BASIS)
+
+
+def test_state_basis_validator_rejects_different_basis_identifier() -> None:
+    other = NuclearBasis(
+        "DIFFERENT_BASIS",
+        NI60_J0_J2_BASIS.states,
+    )
+    state = pure_state(np.array([1, 0, 0, 0, 0, 0]), NI60_J0_J2_BASIS)
+    with pytest.raises(ValueError, match="basis_id"):
+        validate_state_basis(state, other)
+
+
+def test_state_basis_validator_rejects_wrong_state_dimension() -> None:
+    malformed = PureState("NI60_J0_J2_CANONICAL_V1", np.array([1.0 + 0j]))
+    with pytest.raises(ValueError, match="dimension"):
+        validate_state_basis(malformed, NI60_J0_J2_BASIS)
+
+
+def test_pure_state_tolerance_cannot_be_used_to_admit_invalid_norm() -> None:
+    vector = np.zeros(6, dtype=np.complex128)
+    vector[0] = np.sqrt(1.0 + 1e-6)
+    with pytest.raises(ValueError, match="unit norm"):
+        pure_state(vector, NI60_J0_J2_BASIS, atol=1.0)
+
+
+def test_density_state_tolerance_cannot_be_used_to_admit_negative_eigenvalue() -> None:
+    matrix = np.diag([1.0 + 1e-6, -1e-6, 0, 0, 0, 0])
+    with pytest.raises(ValueError, match="positive semidefinite"):
+        density_state(matrix, NI60_J0_J2_BASIS, atol=1.0)
