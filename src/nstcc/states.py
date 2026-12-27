@@ -2,6 +2,8 @@
 
 State constructors are fail-closed: they reject invalid inputs and never
 silently normalize, symmetrize, clip eigenvalues, or otherwise repair states.
+The numerical tolerance may be tightened by callers but cannot be loosened
+beyond the invariant checks used by the immutable state objects.
 """
 from __future__ import annotations
 
@@ -15,6 +17,7 @@ from .basis import NuclearBasis
 
 ComplexVector = NDArray[np.complex128]
 ComplexMatrix = NDArray[np.complex128]
+_MAX_STATE_ATOL = 1e-12
 
 
 def _validate_tolerance(atol: float) -> float:
@@ -22,7 +25,7 @@ def _validate_tolerance(atol: float) -> float:
         raise ValueError("atol must be a finite nonnegative real number")
     if not math.isfinite(float(atol)) or atol < 0:
         raise ValueError("atol must be a finite nonnegative real number")
-    return float(atol)
+    return min(float(atol), _MAX_STATE_ATOL)
 
 
 def _basis_dimension(basis: NuclearBasis) -> int:
@@ -56,7 +59,7 @@ class PureState:
         if not np.isfinite(vector.real).all() or not np.isfinite(vector.imag).all():
             raise ValueError("amplitudes must all be finite")
         norm_squared = float(np.vdot(vector, vector).real)
-        if not math.isclose(norm_squared, 1.0, rel_tol=0.0, abs_tol=1e-12):
+        if not math.isclose(norm_squared, 1.0, rel_tol=0.0, abs_tol=_MAX_STATE_ATOL):
             raise ValueError("pure-state amplitudes must have unit norm")
         object.__setattr__(self, "amplitudes", _readonly_copy(vector))
 
@@ -79,15 +82,15 @@ class DensityState:
             raise ValueError("density matrix must be a nonempty square matrix")
         if not np.isfinite(matrix.real).all() or not np.isfinite(matrix.imag).all():
             raise ValueError("density matrix entries must all be finite")
-        if not np.allclose(matrix, matrix.conj().T, rtol=0.0, atol=1e-12):
+        if not np.allclose(matrix, matrix.conj().T, rtol=0.0, atol=_MAX_STATE_ATOL):
             raise ValueError("density matrix must be Hermitian")
         trace = np.trace(matrix)
-        if not math.isclose(float(trace.real), 1.0, rel_tol=0.0, abs_tol=1e-12):
+        if not math.isclose(float(trace.real), 1.0, rel_tol=0.0, abs_tol=_MAX_STATE_ATOL):
             raise ValueError("density matrix must have unit trace")
-        if abs(float(trace.imag)) > 1e-12:
+        if abs(float(trace.imag)) > _MAX_STATE_ATOL:
             raise ValueError("density matrix trace must be real")
         eigenvalues = np.linalg.eigvalsh(matrix)
-        if float(eigenvalues.min()) < -1e-12:
+        if float(eigenvalues.min()) < -_MAX_STATE_ATOL:
             raise ValueError("density matrix must be positive semidefinite")
         object.__setattr__(self, "matrix", _readonly_copy(matrix))
 
@@ -155,7 +158,9 @@ def unpolarized_excited_state(
     The canonical Ni-60 basis has one ground state followed by five excited
     substates. This constructor intentionally checks that exact structure.
     """
-    _validate_tolerance(atol)
+    tolerance = _validate_tolerance(atol)
+    if not isinstance(basis, NuclearBasis):
+        raise TypeError("basis must be a NuclearBasis")
     if basis.basis_id != "NI60_J0_J2_CANONICAL_V1" or basis.dimension != 6:
         raise ValueError("unpolarized excited state requires the canonical Ni-60 basis")
     ground = basis.states[0]
@@ -167,4 +172,4 @@ def unpolarized_excited_state(
     matrix = np.zeros((basis.dimension, basis.dimension), dtype=np.complex128)
     for index in range(1, basis.dimension):
         matrix[index, index] = 1.0 / 5.0
-    return density_state(matrix, basis, atol=atol)
+    return density_state(matrix, basis, atol=tolerance)
