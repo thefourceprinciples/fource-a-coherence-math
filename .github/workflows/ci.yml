@@ -19,10 +19,21 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Check out the exact revision under test
-        uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
+      - name: Download exact source revision (SHA-256 repository compatible)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          archive="$RUNNER_TEMP/source.tar.gz"
+          curl --fail --silent --show-error --location \
+            --retry 3 \
+            -H "Authorization: Bearer ${GH_TOKEN}" \
+            -H "Accept: application/vnd.github+json" \
+            "https://api.github.com/repos/${GITHUB_REPOSITORY}/tarball/${GITHUB_SHA}" \
+            --output "$archive"
+          tar -xzf "$archive" --strip-components=1 -C "$GITHUB_WORKSPACE"
+          test -f pyproject.toml
+          test -d src
 
       - name: Set up Python 3.11
         uses: actions/setup-python@v5
@@ -46,16 +57,20 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          while IFS= read -r -d '' file; do
-            case "$file" in
-              PROVENANCE.sha256|*/__pycache__/*|*.pyc|*.pyo|*.egg-info/*|*/.pytest_cache/*)
-                continue
-                ;;
-            esac
-            if [ -f "$file" ]; then
-              sha256sum "$file"
-            fi
-          done < <(git ls-files -z) | LC_ALL=C sort -k2 > provenance-candidate.sha256
+          find . -type f \
+            -not -path './.git/*' \
+            -not -path '*/__pycache__/*' \
+            -not -name '*.pyc' \
+            -not -name '*.pyo' \
+            -not -path '*.egg-info/*' \
+            -not -path '*/.pytest_cache/*' \
+            -not -name 'PROVENANCE.sha256' \
+            -not -name 'provenance-candidate.sha256' \
+            -print0 |
+            sort -z |
+            xargs -0 -r sha256sum |
+            LC_ALL=C sort -k2 > provenance-candidate.sha256
+          test -s provenance-candidate.sha256
 
       - name: Upload provenance candidate
         uses: actions/upload-artifact@v4
