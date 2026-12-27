@@ -1,7 +1,7 @@
 """NSTCC: Nuclear State Transitions Under Coherence Constraints.
 
-The package begins with a conventional nuclear basis and Hamiltonian.
-Fource-A analysis is intentionally kept outside this physical kernel.
+The package begins with a conventional nuclear basis, Hamiltonian, and
+validated state representations. Fource-A analysis remains downstream.
 """
 
 from .basis import (
@@ -12,6 +12,13 @@ from .basis import (
     NuclearBasis,
 )
 from .hamiltonian import build_hamiltonian, validate_hermitian_matrix
+from .states import (
+    DensityState,
+    PureState,
+    density_state,
+    pure_state,
+    unpolarized_excited_state,
+)
 
 __all__ = [
     "BASIS_ID_NI60_J0_J2",
@@ -21,4 +28,9 @@ __all__ = [
     "NuclearBasis",
     "build_hamiltonian",
     "validate_hermitian_matrix",
+    "DensityState",
+    "PureState",
+    "density_state",
+    "pure_state",
+    "unpolarized_excited_state",
 ]
