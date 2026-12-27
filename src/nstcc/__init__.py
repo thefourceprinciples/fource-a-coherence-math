@@ -18,6 +18,7 @@ from .states import (
     density_state,
     pure_state,
     unpolarized_excited_state,
+    validate_state_basis,
 )
 
 __all__ = [
@@ -33,4 +34,5 @@ __all__ = [
     "density_state",
     "pure_state",
     "unpolarized_excited_state",
+    "validate_state_basis",
 ]
