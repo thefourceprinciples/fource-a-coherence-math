@@ -148,6 +148,19 @@ def density_state(
     return DensityState(basis.basis_id, candidate)
 
 
+def validate_state_basis(state: PureState | DensityState, basis: NuclearBasis) -> None:
+    """Reject state/basis identity or dimension mismatches."""
+    dimension = _basis_dimension(basis)
+    if not isinstance(state, (PureState, DensityState)):
+        raise TypeError("state must be a PureState or DensityState")
+    if state.basis_id != basis.basis_id:
+        raise ValueError("state basis_id does not match the supplied basis")
+    shape = state.amplitudes.shape if isinstance(state, PureState) else state.matrix.shape
+    expected = (dimension,) if isinstance(state, PureState) else (dimension, dimension)
+    if shape != expected:
+        raise ValueError("state dimension does not match the supplied basis")
+
+
 def unpolarized_excited_state(
     basis: NuclearBasis,
     *,
