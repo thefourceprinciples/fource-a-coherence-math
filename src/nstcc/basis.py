@@ -33,7 +33,11 @@ class BasisState:
             raise ValueError("M must be an integer")
         if abs(self.M) > self.J:
             raise ValueError("magnetic quantum number must satisfy |M| <= J")
-        if isinstance(self.parity, bool) or self.parity not in (-1, 1):
+        if (
+            isinstance(self.parity, bool)
+            or not isinstance(self.parity, int)
+            or self.parity not in (-1, 1)
+        ):
             raise ValueError("parity must be +1 or -1")
         if isinstance(self.energy_keV, bool) or not isinstance(
             self.energy_keV, (int, float)
