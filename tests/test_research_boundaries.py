@@ -50,7 +50,10 @@ def test_complete_hypothesis_is_reviewable_not_confirmed():
     )
     assert decision.status == "preregistered_hypothesis_pending_protocol_audit"
     assert decision.eligible_for_external_review
-    assert "hypothesis is not thereby supported" in decision.reasons
+    assert any(
+        "hypothesis is not thereby supported" in reason
+        for reason in decision.reasons
+    )
 
 
 def test_empirical_result_never_auto_promotes_to_established():
