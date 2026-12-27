@@ -4,7 +4,7 @@
 
 [![DOI](https://zenodo.org/badge/github/1490625821.svg)](https://doi.org/10.5281/zenodo.25031401)
 
-**Status:** `DOI: 10.5281/zenodo.25031402` &bull; `CI & Provenance: 29/29 Passing` &bull; `Preprints: Papers I–III (LaTeX)` &bull; `License: AGPL-3.0`
+**Status:** `DOI: 10.5281/zenodo.25031402` &bull; `CI: 61 tests passed in workflow run #149 (Python 3.11)` &bull; `Preprints: Papers I–III (LaTeX)` &bull; `License: AGPL-3.0`
 
 <blockquote>
   <strong>Live Interactive Playgrounds:</strong><br>
@@ -63,9 +63,9 @@ $$x \star_K y = R_K\!\left(\Pi_K(m(x, y))\right)$$
 * <strong><code>benchmarks.py</code></strong> &mdash; Cross-domain preregistered sweeps (Kuramoto turnover, dynamic graph replacement, Rule 110 glider CA, and bimodal sheaf cover).
 * <a href="examples/algebra_vs_fource.py"><code>examples/algebra_vs_fource.py</code></a> &mdash; Runnable capstone demonstration contrasting classical algebra against Fource-A.
 * **`self_model.py`** — Closed-loop recursive self-monitoring (`SelfCoherenceMonitor`) measuring internal discrepancy $\Delta_{\text{self}}$ under Kill Box F6 restraint.
-* **`guardrail.py`** — Runtime anti-hallucination filter (`CoherenceGuardrail`) enforcing witness carriers and $\Delta_{\text{self}}$ checks before output delivery.
+* **`guardrail.py`** — Fail-closed claim quarantine (`CoherenceGuardrail`). Evidence locators are audit references, not authenticated evidence; claims remain quarantined because no independent evidence-verification service is configured.
 * [`examples/ai_guardrail_demo.py`](examples/ai_guardrail_demo.py) — Runnable CLI audit demonstrating `CoherenceGuardrail` filtering AI metacognition claims in real time.
-* <a href="PROVENANCE.sha256"><code>PROVENANCE.sha256</code></a> &mdash; Automated cryptographic checksum manifest updated on every commit.
+* <a href="PROVENANCE.sha256"><code>PROVENANCE.sha256</code></a> &mdash; Checked-in checksum snapshot. CI separately generates and uploads a source-only SHA-256 candidate artifact for each workflow run.
 
 ### 4. Companion Morphogenetic Simulation (`bio-lattice-cuc` — Modules 9 & 10)
 * <a href="PROTO://GH_HOST/thefourceprinciples/bio-lattice-cuc"><strong><code>thefourceprinciples/bio-lattice-cuc</code></strong></a> (<a href="PROTO://thefourceprinciples.github.io/bio-lattice-cuc/">Live Workbench</a>) &mdash; Interactive browser PDE solver and `Lumen-Hoshi-CUC-32` telemetry workbench applying CUC invariants ($D(t) \le 0.150$, Fiedler $\lambda_2(\mathbf{L}) > \lambda_{2,\text{crit}}$, saddle-node threshold $h_{\text{crit}}$, and 4-quadrant QECC recoverability) to a coupled $18 \times 12$ bioelectric&ndash;epigenetic tissue lattice with Web Crypto SHA-256 `Sigillum` sealing, Heka&ndash;Ma&rsquo;at operator actuation presets, and zero-server `BroadcastChannel` multi-window tissue coupling (<a href="https://GH_HOST/thefourceprinciples/bio-lattice-cuc/blob/main/docs/CLINICAL_USER_GUIDE.md">Clinical Guide</a> &bull; <a href="https://GH_HOST/thefourceprinciples/bio-lattice-cuc/blob/main/docs/HEKA_MAAT_SPEC.md">Heka&ndash;Ma&rsquo;at Spec</a>).
