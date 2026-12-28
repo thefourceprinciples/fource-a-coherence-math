@@ -22,6 +22,7 @@ from .states import (
     validate_state_basis,
 )
 from .e2 import e2_transition_components, validate_e2_tensor_components
+from .decay import E2DecayRates, e2_decay_rates, e2_gamma_rate_s
 from .strengths import (
     E2TransitionStrengths,
     e2_transition_strengths,
@@ -47,4 +48,7 @@ __all__ = [
     "E2TransitionStrengths",
     "e2_transition_strengths",
     "reduced_transition_strength",
+    "E2DecayRates",
+    "e2_decay_rates",
+    "e2_gamma_rate_s",
 ]
