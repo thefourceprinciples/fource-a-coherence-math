@@ -29,6 +29,13 @@ from .benchmark import (
     Ni60E2BenchmarkResult,
     calculate_ni60_e2_benchmark,
 )
+from .open_system import (
+    EvolutionResult,
+    evolve_density_state,
+    lindblad_derivative,
+    ni60_e2_collapse_operators,
+    validate_collapse_operators,
+)
 from .strengths import (
     E2TransitionStrengths,
     e2_transition_strengths,
@@ -58,6 +65,11 @@ __all__ = [
     "E2TransitionStrengths",
     "e2_transition_strengths",
     "reduced_transition_strength",
+    "EvolutionResult",
+    "evolve_density_state",
+    "lindblad_derivative",
+    "ni60_e2_collapse_operators",
+    "validate_collapse_operators",
     "E2DecayRates",
     "e2_decay_rates",
     "e2_gamma_rate_s",
