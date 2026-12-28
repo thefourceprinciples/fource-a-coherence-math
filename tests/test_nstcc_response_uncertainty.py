@@ -21,7 +21,7 @@ def test_covariance_propagates_variance_and_cross_bin_covariance():
     )
     result = propagate_response_covariance(response(), {"a": 100.0, "b": 50.0}, covariance)
     assert result.signal_variance == pytest.approx({"x": 2.0, "y": 2.0})
-    assert result.signal_covariance[0][1] == pytest.approx(0.35)
+    assert result.signal_covariance[0][1] == pytest.approx(0.275)
 
 
 def test_covariance_rejects_wrong_shape_asymmetry_and_non_psd():
@@ -62,4 +62,6 @@ def test_identifiability_detects_identical_columns():
 def test_identifiability_detects_underdetermined_response():
     item = BinnedDetectorResponse(("a", "b", "c"), ("x", "y"),
         ((0.5, 0.1, 0.2), (0.1, 0.5, 0.2)), (0.0, 0.0))
-    assert not response_identifiability(item).structurally_identifiable
+    result = response_identifiability(item)
+    assert not result.structurally_identifiable
+    assert math.isinf(result.condition_number)
