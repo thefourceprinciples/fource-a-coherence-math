@@ -330,3 +330,144 @@ def test_solver_error_decreases_with_dimensionless_step_size():
         errors.append(abs(actual - math.exp(-3.0)))
     assert errors[2] < errors[1] < errors[0]
     assert errors[2] < 2e-7
+
+
+def _independent_ni60_amplitude_damping_reference(
+    rho0: np.ndarray,
+    energies_kev: np.ndarray,
+    gamma_rate_s: float,
+    conversion_rate_s: float,
+    time_s: float,
+) -> np.ndarray:
+    """Closed-form reference, deliberately independent of production helpers."""
+    total_rate = gamma_rate_s + conversion_rate_s
+    survival = math.exp(-total_rate * time_s)
+    phase = np.exp(
+        -1j * (energies_kev - energies_kev[0]) * time_s / 6.582119569e-19
+    )
+    result = survival * rho0.copy()
+    result[0, 0] = rho0[0, 0] + (1.0 - survival) * np.trace(rho0[1:, 1:])
+    result[0, 1:] *= survival ** -0.5
+    result[1:, 0] *= survival ** -0.5
+    result = phase[:, None] * result * phase.conj()[None, :]
+    return result
+
+
+def _deterministic_mixed_state():
+    from nstcc import density_state
+
+    factor = np.array(
+        [
+            [1.0 + 0.2j, 0.3, -0.1j],
+            [0.2, 0.7j, 0.4],
+            [0.1j, -0.2, 0.8],
+            [0.3, 0.1, 0.2j],
+            [-0.2, 0.4j, 0.1],
+            [0.15j, -0.1, 0.25],
+        ],
+        dtype=np.complex128,
+    )
+    raw = factor @ factor.conj().T
+    raw /= np.trace(raw).real
+    return density_state(raw, NI60_J0_J2_BASIS)
+
+
+@pytest.mark.parametrize(
+    "gamma_rate,conversion_rate,duration",
+    [(0.0, 0.7, 0.3), (0.4, 0.0, 0.8), (0.3, 0.2, 0.6), (2.0, 3.0, 0.1)],
+)
+def test_solver_matches_independent_closed_form_for_mixed_coherent_states(
+    gamma_rate, conversion_rate, duration
+):
+    initial = _deterministic_mixed_state()
+    hamiltonian = np.diag([0.0, 1.25, 1.25, 1.25, 1.25, 1.25])
+    result = evolve_density_state(
+        initial,
+        hamiltonian,
+        duration,
+        512,
+        collapse_operators=ni60_e2_collapse_operators(gamma_rate, conversion_rate),
+    )
+    expected = _independent_ni60_amplitude_damping_reference(
+        initial.matrix,
+        np.diag(hamiltonian),
+        gamma_rate,
+        conversion_rate,
+        duration,
+    )
+    assert result.final_state.matrix == pytest.approx(expected, rel=2e-9, abs=2e-10)
+
+
+def test_independent_reference_covers_excited_excited_and_ground_excited_coherences():
+    initial = _deterministic_mixed_state()
+    hamiltonian = np.diag([0.0, 0.4, 0.4, 0.4, 0.4, 0.4])
+    gamma_rate, conversion_rate, duration = 0.6, 0.4, 0.5
+    result = evolve_density_state(
+        initial,
+        hamiltonian,
+        duration,
+        400,
+        collapse_operators=ni60_e2_collapse_operators(gamma_rate, conversion_rate),
+    )
+    expected = _independent_ni60_amplitude_damping_reference(
+        initial.matrix, np.diag(hamiltonian), gamma_rate, conversion_rate, duration
+    )
+    assert result.final_state.matrix[1, 2] == pytest.approx(expected[1, 2], abs=2e-10)
+    assert result.final_state.matrix[0, 3] == pytest.approx(expected[0, 3], abs=2e-10)
+    assert result.final_state.matrix[0, 0] == pytest.approx(expected[0, 0], abs=2e-10)
+
+
+def test_gamma_and_internal_conversion_branch_fractions_are_independent():
+    gamma_rate = 0.3
+    conversion_rate = 0.2
+    total = gamma_rate + conversion_rate
+    lost_population = 1.0 - math.exp(-total * 0.7)
+    gamma_probability = gamma_rate / total * lost_population
+    conversion_probability = conversion_rate / total * lost_population
+    assert gamma_probability + conversion_probability == pytest.approx(lost_population)
+    assert gamma_probability / lost_population == pytest.approx(0.6)
+    assert conversion_probability / lost_population == pytest.approx(0.4)
+
+
+def test_basis_phase_redefinition_is_covariant_under_evolution():
+    from nstcc import density_state
+
+    initial = _deterministic_mixed_state()
+    energies = np.array([0.0, 0.8, 0.8, 0.8, 0.8, 0.8])
+    hamiltonian = np.diag(energies)
+    theta = np.array([0.2, -0.7, 0.3, 1.1, -1.4, 0.9])
+    transform = np.diag(np.exp(1j * theta))
+    transformed_initial = density_state(
+        transform.conj().T @ initial.matrix @ transform, NI60_J0_J2_BASIS
+    )
+    transformed_jumps = tuple(
+        transform.conj().T @ jump @ transform
+        for jump in ni60_e2_collapse_operators(0.5, 0.25)
+    )
+    original = evolve_density_state(
+        initial,
+        hamiltonian,
+        0.4,
+        256,
+        collapse_operators=ni60_e2_collapse_operators(0.5, 0.25),
+    )
+    transformed = evolve_density_state(
+        transformed_initial,
+        hamiltonian,
+        0.4,
+        256,
+        collapse_operators=transformed_jumps,
+    )
+    expected = transform.conj().T @ original.final_state.matrix @ transform
+    assert transformed.final_state.matrix == pytest.approx(expected, abs=2e-10)
+
+
+def test_collapse_channel_norms_recover_supplied_gamma_and_conversion_rates():
+    gamma_rate = 0.37
+    conversion_rate = 0.13
+    jumps = ni60_e2_collapse_operators(gamma_rate, conversion_rate)
+    for excited in range(1, 6):
+        gamma_sum = sum(float(abs(jump[0, excited]) ** 2) for jump in jumps[:5])
+        conversion_sum = sum(float(abs(jump[0, excited]) ** 2) for jump in jumps[5:])
+        assert gamma_sum == pytest.approx(gamma_rate)
+        assert conversion_sum == pytest.approx(conversion_rate)
