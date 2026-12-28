@@ -108,6 +108,58 @@ class EvolutionResult:
         return self.states[-1]
 
 
+def _validate_interaction_picture_model(
+    hamiltonian: ComplexMatrix,
+    collapse_operators: tuple[ComplexMatrix, ...],
+    *,
+    atol_kev: float = 1e-10,
+) -> np.ndarray:
+    """Require diagonal H and one Bohr frequency per collapse operator."""
+    diagonal = np.diag(hamiltonian)
+    off_diagonal = hamiltonian - np.diag(diagonal)
+    if not np.allclose(off_diagonal, 0.0, rtol=0.0, atol=atol_kev):
+        raise ValueError("interaction-picture solver currently requires a diagonal Hamiltonian")
+    energies = diagonal.real
+    for index, jump in enumerate(collapse_operators):
+        rows, cols = np.nonzero(np.abs(jump) > 0.0)
+        if len(rows) == 0:
+            continue
+        frequencies = energies[rows] - energies[cols]
+        if not np.allclose(frequencies, frequencies[0], rtol=0.0, atol=atol_kev):
+            raise ValueError(
+                f"collapse operator {index} mixes distinct Bohr frequencies; "
+                "decompose it into physically justified channels before evolution"
+            )
+    return np.asarray(energies, dtype=np.float64)
+
+
+def _interaction_picture_rhs(
+    rho_interaction: ComplexMatrix,
+    collapse_operators: tuple[ComplexMatrix, ...],
+) -> ComplexMatrix:
+    """Dissipative generator in the interaction picture for single-frequency jumps."""
+    derivative = np.zeros_like(rho_interaction)
+    for jump in collapse_operators:
+        product = jump.conj().T @ jump
+        derivative += jump @ rho_interaction @ jump.conj().T
+        derivative -= 0.5 * (product @ rho_interaction + rho_interaction @ product)
+    return derivative
+
+
+def _schrodinger_picture_state(
+    rho_interaction: ComplexMatrix,
+    energies_kev: np.ndarray,
+    time_s: float,
+    basis: NuclearBasis,
+    atol: float,
+) -> DensityState:
+    # Subtract a common energy reference; global phase cancels in the density matrix.
+    relative = energies_kev - energies_kev[0]
+    phases = np.exp(-1j * relative * (time_s / _HBAR_KEV_S))
+    evolved = phases[:, None] * rho_interaction * phases.conj()[None, :]
+    return density_state(evolved, basis, atol=atol)
+
+
 def evolve_density_state(
     initial_state: DensityState,
     hamiltonian_kev: object,
@@ -118,10 +170,14 @@ def evolve_density_state(
     basis: NuclearBasis = NI60_J0_J2_BASIS,
     atol: float = 1e-12,
 ) -> EvolutionResult:
-    """Integrate a Lindblad master equation using classical fixed-step RK4.
+    """Evolve with RK4 in the interaction picture and exact diagonal phases.
 
-    No trace renormalization, Hermitian symmetrization, or eigenvalue clipping
-    is performed. A step that fails density-state validation aborts evolution.
+    This removes the fast Hamiltonian oscillation from the RK4 timestep
+    constraint. The current implementation requires diagonal H and requires
+    each collapse operator to contain transitions at only one Bohr frequency.
+    This condition is satisfied by the rank-one channels generated for the
+    effective Ni-60 model. No trace renormalization, symmetrization, or
+    eigenvalue clipping is performed.
     """
     if not isinstance(initial_state, DensityState):
         raise TypeError("initial_state must be a DensityState")
@@ -133,31 +189,35 @@ def evolve_density_state(
     dimension = basis.dimension
     hamiltonian = validate_hermitian_matrix(hamiltonian_kev, dimension=dimension)
     operators = validate_collapse_operators(collapse_operators, dimension)
+    energies = _validate_interaction_picture_model(hamiltonian, operators)
     dt = duration / count
     if not math.isfinite(dt):
         raise ValueError("time step must be finite")
 
-    rho = np.array(initial_state.matrix, dtype=np.complex128, copy=True)
+    rho_i = np.array(initial_state.matrix, dtype=np.complex128, copy=True)
     times = [0.0]
     states = [initial_state]
     for index in range(count):
-        k1 = lindblad_derivative(rho, hamiltonian, operators)
-        k2 = lindblad_derivative(rho + 0.5 * dt * k1, hamiltonian, operators)
-        k3 = lindblad_derivative(rho + 0.5 * dt * k2, hamiltonian, operators)
-        k4 = lindblad_derivative(rho + dt * k3, hamiltonian, operators)
-        candidate = rho + (dt / 6.0) * (k1 + 2.0 * k2 + 2.0 * k3 + k4)
+        k1 = _interaction_picture_rhs(rho_i, operators)
+        k2 = _interaction_picture_rhs(rho_i + 0.5 * dt * k1, operators)
+        k3 = _interaction_picture_rhs(rho_i + 0.5 * dt * k2, operators)
+        k4 = _interaction_picture_rhs(rho_i + dt * k3, operators)
+        candidate = rho_i + (dt / 6.0) * (k1 + 2.0 * k2 + 2.0 * k3 + k4)
         if not np.isfinite(candidate.real).all() or not np.isfinite(candidate.imag).all():
             raise ValueError(f"nonfinite density matrix at integration step {index + 1}")
         current_time = duration * (index + 1) / count
         try:
-            validated = density_state(candidate, basis, atol=atol)
+            validated_interaction = density_state(candidate, basis, atol=atol)
+            validated_schrodinger = _schrodinger_picture_state(
+                validated_interaction.matrix, energies, current_time, basis, atol
+            )
         except (ValueError, TypeError) as exc:
             raise ValueError(
                 f"density-state physicality validation failed at integration step {index + 1}"
             ) from exc
-        rho = np.array(validated.matrix, dtype=np.complex128, copy=True)
+        rho_i = np.array(validated_interaction.matrix, dtype=np.complex128, copy=True)
         times.append(current_time)
-        states.append(validated)
+        states.append(validated_schrodinger)
     return EvolutionResult(tuple(times), tuple(states))
 
 

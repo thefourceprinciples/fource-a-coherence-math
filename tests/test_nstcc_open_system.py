@@ -175,3 +175,77 @@ def test_collapse_constructor_rejects_negative_or_boolean_rates():
         ni60_e2_collapse_operators(-1.0, 0.0)
     with pytest.raises(ValueError):
         ni60_e2_collapse_operators(True, 0.0)
+
+
+def test_interaction_picture_resolves_fast_hamiltonian_phase_without_small_steps():
+    from nstcc import density_state
+
+    amplitudes = np.zeros(6, dtype=np.complex128)
+    amplitudes[0] = 1.0 / math.sqrt(2.0)
+    amplitudes[1] = 1.0 / math.sqrt(2.0)
+    rho0 = np.outer(amplitudes, amplitudes.conj())
+    initial = density_state(rho0, NI60_J0_J2_BASIS)
+    hamiltonian = np.diag([0.0, 1332.514, 1332.514, 1332.514, 1332.514, 1332.514])
+    rate = 0.7
+    duration = 1e-15
+    result = evolve_density_state(
+        initial,
+        hamiltonian,
+        duration,
+        8,
+        collapse_operators=ni60_e2_collapse_operators(rate, 0.0),
+    )
+    omega_t = 1332.514 * duration / 6.582119569e-19
+    expected = 0.5 * math.exp(-rate * duration / 2.0) * np.exp(1j * omega_t)
+    assert result.final_state.matrix[0, 1] == pytest.approx(expected, rel=2e-8, abs=2e-8)
+
+
+def test_excited_substate_coherence_decays_at_total_population_rate():
+    from nstcc import density_state
+
+    amplitudes = np.zeros(6, dtype=np.complex128)
+    amplitudes[1] = 1.0 / math.sqrt(2.0)
+    amplitudes[2] = 1.0 / math.sqrt(2.0)
+    initial = density_state(np.outer(amplitudes, amplitudes.conj()), NI60_J0_J2_BASIS)
+    rate = 0.9
+    duration = 0.4
+    result = evolve_density_state(
+        initial, ZERO_H, duration, 16,
+        collapse_operators=ni60_e2_collapse_operators(rate, 0.0)
+    )
+    assert result.final_state.matrix[1, 2] == pytest.approx(
+        0.5 * math.exp(-rate * duration), rel=2e-8
+    )
+
+
+def test_interaction_picture_solver_rejects_nondiagonal_hamiltonian():
+    initial = unpolarized_excited_state(NI60_J0_J2_BASIS)
+    hamiltonian = np.zeros((6, 6), dtype=np.complex128)
+    hamiltonian[0, 1] = 0.1
+    hamiltonian[1, 0] = 0.1
+    with pytest.raises(ValueError, match="diagonal Hamiltonian"):
+        evolve_density_state(initial, hamiltonian, 0.1, 4)
+
+
+def test_interaction_picture_solver_rejects_mixed_bohr_frequency_jump():
+    initial = unpolarized_excited_state(NI60_J0_J2_BASIS)
+    hamiltonian = np.diag([0.0, 1.0, 2.0, 2.0, 2.0, 2.0])
+    jump = np.zeros((6, 6), dtype=np.complex128)
+    jump[0, 1] = 1.0
+    jump[0, 2] = 1.0
+    with pytest.raises(ValueError, match="distinct Bohr frequencies"):
+        evolve_density_state(initial, hamiltonian, 0.1, 4, collapse_operators=[jump])
+
+
+def test_interaction_picture_preserves_exact_unitary_phase_for_multiple_times():
+    from nstcc import density_state
+
+    amplitudes = np.zeros(6, dtype=np.complex128)
+    amplitudes[0] = 1.0 / math.sqrt(2.0)
+    amplitudes[1] = 1.0 / math.sqrt(2.0)
+    initial = density_state(np.outer(amplitudes, amplitudes.conj()), NI60_J0_J2_BASIS)
+    hamiltonian = np.diag([0.0, 0.25, 0.25, 0.25, 0.25, 0.25])
+    result = evolve_density_state(initial, hamiltonian, 2e-18, 5)
+    for time_s, state in zip(result.times_s, result.states):
+        expected = 0.5 * np.exp(1j * 0.25 * time_s / 6.582119569e-19)
+        assert state.matrix[0, 1] == pytest.approx(expected, abs=1e-12)
