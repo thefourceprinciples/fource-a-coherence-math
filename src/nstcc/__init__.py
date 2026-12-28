@@ -22,7 +22,7 @@ from .states import (
     validate_state_basis,
 )
 from .e2 import e2_transition_components, validate_e2_tensor_components
-
+from .strengths import (\n    E2TransitionStrengths,\n    e2_transition_strengths,\n    reduced_transition_strength,\n)\n
 __all__ = [
     "BASIS_ID_NI60_J0_J2",
     "NI60_FIRST_EXCITED_LEVEL_KEV",
@@ -38,5 +38,4 @@ __all__ = [
     "unpolarized_excited_state",
     "validate_state_basis",
     "e2_transition_components",
-    "validate_e2_tensor_components",
-]
+    "validate_e2_tensor_components",\n    "E2TransitionStrengths",\n    "e2_transition_strengths",\n    "reduced_transition_strength",\n]
