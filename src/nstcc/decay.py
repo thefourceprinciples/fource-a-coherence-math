@@ -45,12 +45,15 @@ def e2_gamma_rate_s(
     angular_factor = 8.0 * math.pi * _FINE_STRUCTURE_CONSTANT * 3.0 / (
         2.0 * (5.0 * 3.0 * 1.0) ** 2
     )
-    rate = (
-        angular_factor
-        * _SPEED_OF_LIGHT_FM_PER_S
-        * (energy / _HBAR_C_MEV_FM) ** 5
-        * strength
-    )
+    try:
+        rate = (
+            angular_factor
+            * _SPEED_OF_LIGHT_FM_PER_S
+            * (energy / _HBAR_C_MEV_FM) ** 5
+            * strength
+        )
+    except OverflowError as exc:
+        raise ValueError("E2 gamma rate overflowed the finite numeric range") from exc
     if not math.isfinite(rate):
         raise ValueError("E2 gamma rate overflowed the finite numeric range")
     return rate
