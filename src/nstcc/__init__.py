@@ -23,6 +23,12 @@ from .states import (
 )
 from .e2 import e2_transition_components, validate_e2_tensor_components
 from .decay import E2DecayRates, e2_decay_rates, e2_gamma_rate_s
+from .benchmark import (
+    NI60_E2_BENCHMARK,
+    Ni60E2Benchmark,
+    Ni60E2BenchmarkResult,
+    calculate_ni60_e2_benchmark,
+)
 from .strengths import (
     E2TransitionStrengths,
     e2_transition_strengths,
@@ -45,6 +51,10 @@ __all__ = [
     "validate_state_basis",
     "e2_transition_components",
     "validate_e2_tensor_components",
+    "NI60_E2_BENCHMARK",
+    "Ni60E2Benchmark",
+    "Ni60E2BenchmarkResult",
+    "calculate_ni60_e2_benchmark",
     "E2TransitionStrengths",
     "e2_transition_strengths",
     "reduced_transition_strength",
