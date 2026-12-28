@@ -87,14 +87,22 @@ def propagate_response_covariance(
 
 
 def response_identifiability(response: BinnedDetectorResponse) -> ResponseIdentifiability:
-    """Report rank and conditioning without attempting inversion or deconvolution."""
+    """Report rank and conditioning without attempting inversion or deconvolution.
+
+    The effective condition number is infinite whenever the response lacks
+    full column rank, including underdetermined matrices with more true bins
+    than observed bins.
+    """
     if not isinstance(response, BinnedDetectorResponse):
         raise ValueError("response must be a BinnedDetectorResponse")
     matrix = np.asarray(response.response_matrix, dtype=float)
     singular_values = np.linalg.svd(matrix, compute_uv=False)
     rank = int(np.linalg.matrix_rank(matrix))
+    true_bin_count = len(response.true_bin_labels)
+    structurally_identifiable = rank == true_bin_count
+    condition = float(np.linalg.cond(matrix)) if structurally_identifiable else math.inf
     return ResponseIdentifiability(
-        rank, len(response.true_bin_labels), len(response.observed_bin_labels),
-        rank == len(response.true_bin_labels), float(np.linalg.cond(matrix)),
+        rank, true_bin_count, len(response.observed_bin_labels),
+        structurally_identifiable, condition,
         tuple(float(value) for value in singular_values),
     )
