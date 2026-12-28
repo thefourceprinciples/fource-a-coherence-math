@@ -13,6 +13,10 @@ from .channel_response import (
     ChannelIdentity, GAMMA_CHANNEL, PAIR_FORMATION_CHANNEL,
     channel_expectations_from_rates, map_channel_detector_yields,
 )
+from .spectral_response import (
+    BinnedDetectorResponse, BinnedDetectorYieldExpectation,
+    binned_detector_yield_expectation, map_binned_channel_detector_yields,
+)
 
 __all__ = [
     "BASIS_ID_NI60_J0_J2", "NI60_FIRST_EXCITED_LEVEL_KEV", "NI60_J0_J2_BASIS",
@@ -29,4 +33,6 @@ __all__ = [
     "detector_yield_expectation", "nuclear_event_expectation",
     "ChannelIdentity", "GAMMA_CHANNEL", "PAIR_FORMATION_CHANNEL",
     "channel_expectations_from_rates", "map_channel_detector_yields",
+    "BinnedDetectorResponse", "BinnedDetectorYieldExpectation",
+    "binned_detector_yield_expectation", "map_binned_channel_detector_yields",
 ]
