@@ -28,7 +28,10 @@ from .poisson_inference import PoissonScore, poisson_count_score
 
 from .nonnegative import NonnegativeEstimate, estimate_nonnegative_spectrum
 
+from .poisson_mle import PoissonEstimate, estimate_poisson_spectrum
+
 __all__ = [
+    "PoissonEstimate", "estimate_poisson_spectrum",
     "BASIS_ID_NI60_J0_J2", "NI60_FIRST_EXCITED_LEVEL_KEV", "NI60_J0_J2_BASIS",
     "BasisState", "NuclearBasis", "build_hamiltonian", "validate_hermitian_matrix",
     "DensityState", "PureState", "density_state", "pure_state", "unpolarized_excited_state",
