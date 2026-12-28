@@ -13,7 +13,7 @@ def response(matrix=((0.8, 0.1), (0.1, 0.7)), background=(3., 5.)):
 
 
 def test_exact_recovery_with_background():
-    result = recover_synthetic_spectrum(response(), {"u": 88., "v": 85.})
+    result = recover_synthetic_spectrum(response(), {"u": 93., "v": 85.})
     assert result.estimated_true_bins == pytest.approx({"a": 100., "b": 100.})
     assert result.residual_norm < 1e-10
     assert result.structurally_identifiable
