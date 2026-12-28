@@ -224,8 +224,9 @@ def evolve_density_state(
 def ni60_e2_collapse_operators(
     gamma_rate_s: float,
     electron_conversion_rate_s: float,
-    pair_formation_rate_s: float = 0.0,
     basis: NuclearBasis = NI60_J0_J2_BASIS,
+    *,
+    pair_formation_rate_s: float = 0.0,
 ) -> tuple[ComplexMatrix, ...]:
     """Build 15 effective jumps: three distinct channels for each J=2 substate.
 
