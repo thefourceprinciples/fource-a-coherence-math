@@ -4,6 +4,7 @@ import math
 from dataclasses import dataclass
 from .decay import E2DecayRates, e2_decay_rates
 
+
 @dataclass(frozen=True)
 class Ni60E2Benchmark:
     """Published inputs and provenance for the Ni-60 2+ -> 0+ E2 transition."""
@@ -29,12 +30,17 @@ class Ni60E2Benchmark:
     status: str = "cross_source_consistency_check_not_full_validation"
 
     @property
+    def electron_conversion_shell_alphas(self) -> dict[str, float]:
+        return {"K": self.alpha_k, "L": self.alpha_l, "M": self.alpha_m, "N": self.alpha_n}
+
+    @property
     def alpha_electron_conversion(self) -> float:
-        return self.alpha_k + self.alpha_l + self.alpha_m + self.alpha_n
+        return math.fsum(self.electron_conversion_shell_alphas.values())
 
     @property
     def alpha_non_gamma_components(self) -> float:
         return self.alpha_electron_conversion + self.alpha_pair_formation
+
 
 @dataclass(frozen=True)
 class Ni60E2BenchmarkResult:
@@ -50,7 +56,9 @@ class Ni60E2BenchmarkResult:
     alpha_component_sum: float
     alpha_evaluated_total: float
 
+
 NI60_E2_BENCHMARK = Ni60E2Benchmark()
+
 
 def calculate_ni60_e2_benchmark(benchmark: Ni60E2Benchmark = NI60_E2_BENCHMARK) -> Ni60E2BenchmarkResult:
     """Predict half-life from independent B(E2) and evaluated channel coefficients.
@@ -77,12 +85,13 @@ def calculate_ni60_e2_benchmark(benchmark: Ni60E2Benchmark = NI60_E2_BENCHMARK) 
         raise ValueError("this benchmark requires the 2+ -> 0+ transition")
     if not benchmark.b_e2_source or not benchmark.evaluated_data_source:
         raise ValueError("benchmark provenance URLs must be nonempty")
+
     b_down = benchmark.b_e2_up_eb2 * 10_000.0 / 5.0
     energy_mev = benchmark.gamma_energy_kev / 1000.0
     rates = e2_decay_rates(
         b_down, energy_mev,
-        alpha_electron_conversion=benchmark.alpha_electron_conversion,
         alpha_pair_formation=benchmark.alpha_pair_formation,
+        alpha_electron_conversion_shells=benchmark.electron_conversion_shell_alphas,
     )
     if rates.half_life_s is None:
         raise ValueError("positive benchmark strength unexpectedly produced no decay")
