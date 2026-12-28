@@ -249,3 +249,84 @@ def test_interaction_picture_preserves_exact_unitary_phase_for_multiple_times():
     for time_s, state in zip(result.times_s, result.states):
         expected = 0.5 * np.exp(1j * 0.25 * time_s / 6.582119569e-19)
         assert state.matrix[0, 1] == pytest.approx(expected, abs=1e-12)
+
+
+@pytest.mark.parametrize(
+    "rate,duration",
+    [(0.01, 0.2), (0.5, 0.7), (2.0, 0.3), (8.0, 0.05)],
+)
+def test_decay_population_matches_closed_form_across_rate_scales(rate, duration):
+    initial = unpolarized_excited_state(NI60_J0_J2_BASIS)
+    result = evolve_density_state(
+        initial,
+        ZERO_H,
+        duration,
+        256,
+        collapse_operators=ni60_e2_collapse_operators(rate, 0.0),
+    )
+    expected = math.exp(-rate * duration)
+    actual = float(np.trace(result.final_state.matrix[1:, 1:]).real)
+    assert actual == pytest.approx(expected, rel=2e-10, abs=2e-12)
+
+
+def test_rk4_global_error_exhibits_fourth_order_convergence():
+    initial = unpolarized_excited_state(NI60_J0_J2_BASIS)
+    jumps = ni60_e2_collapse_operators(1.0, 0.0)
+    errors = []
+    for steps in (4, 8, 16, 32):
+        result = evolve_density_state(
+            initial, ZERO_H, 1.0, steps, collapse_operators=jumps
+        )
+        actual = float(np.trace(result.final_state.matrix[1:, 1:]).real)
+        errors.append(abs(actual - math.exp(-1.0)))
+    ratios = [errors[i] / errors[i + 1] for i in range(len(errors) - 1)]
+    assert all(12.0 < ratio < 20.0 for ratio in ratios)
+
+
+@pytest.mark.parametrize("excited_fraction", [1e-10, 1e-6, 1.0 - 1e-10])
+def test_solver_preserves_physicality_near_population_boundaries(excited_fraction):
+    from nstcc import density_state
+
+    matrix = np.zeros((6, 6), dtype=np.complex128)
+    matrix[0, 0] = 1.0 - excited_fraction
+    matrix[1, 1] = excited_fraction
+    initial = density_state(matrix, NI60_J0_J2_BASIS)
+    result = evolve_density_state(
+        initial,
+        ZERO_H,
+        0.25,
+        128,
+        collapse_operators=ni60_e2_collapse_operators(0.8, 0.2),
+    )
+    final = result.final_state.matrix
+    assert np.trace(final) == pytest.approx(1.0 + 0.0j, abs=1e-12)
+    assert np.linalg.eigvalsh(final).min() >= -1e-12
+    assert final[1, 1].real == pytest.approx(
+        excited_fraction * math.exp(-0.25), rel=2e-9, abs=1e-14
+    )
+
+
+def test_solver_rejects_unstable_large_dissipative_step():
+    initial = unpolarized_excited_state(NI60_J0_J2_BASIS)
+    with pytest.raises(ValueError, match="physicality validation"):
+        evolve_density_state(
+            initial,
+            ZERO_H,
+            1.0,
+            1,
+            collapse_operators=ni60_e2_collapse_operators(20.0, 0.0),
+        )
+
+
+def test_solver_error_decreases_with_dimensionless_step_size():
+    initial = unpolarized_excited_state(NI60_J0_J2_BASIS)
+    jumps = ni60_e2_collapse_operators(3.0, 0.0)
+    errors = []
+    for steps in (12, 24, 48):
+        result = evolve_density_state(
+            initial, ZERO_H, 1.0, steps, collapse_operators=jumps
+        )
+        actual = float(np.trace(result.final_state.matrix[1:, 1:]).real)
+        errors.append(abs(actual - math.exp(-3.0)))
+    assert errors[2] < errors[1] < errors[0]
+    assert errors[2] < 2e-7
