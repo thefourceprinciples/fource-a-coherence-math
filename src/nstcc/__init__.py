@@ -8,6 +8,7 @@ from .benchmark import NI60_E2_BENCHMARK, Ni60E2Benchmark, Ni60E2BenchmarkResult
 from .open_system import EvolutionResult, evolve_density_state, lindblad_derivative, ni60_e2_collapse_operators, validate_collapse_operators
 from .strengths import E2TransitionStrengths, e2_transition_strengths, reduced_transition_strength
 from .observables import EvidenceClass, EvidenceQuantity
+from .detector import DetectorResponse, DetectorYieldExpectation, ObservedCounts, detector_yield_expectation, nuclear_event_expectation
 
 __all__ = [
     "BASIS_ID_NI60_J0_J2", "NI60_FIRST_EXCITED_LEVEL_KEV", "NI60_J0_J2_BASIS",
@@ -20,4 +21,6 @@ __all__ = [
     "lindblad_derivative", "ni60_e2_collapse_operators", "validate_collapse_operators",
     "E2DecayRates", "e2_decay_rates", "e2_gamma_rate_s",
     "EvidenceClass", "EvidenceQuantity",
+    "DetectorResponse", "DetectorYieldExpectation", "ObservedCounts",
+    "detector_yield_expectation", "nuclear_event_expectation",
 ]
