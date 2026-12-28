@@ -9,6 +9,10 @@ from .open_system import EvolutionResult, evolve_density_state, lindblad_derivat
 from .strengths import E2TransitionStrengths, e2_transition_strengths, reduced_transition_strength
 from .observables import EvidenceClass, EvidenceQuantity
 from .detector import DetectorResponse, DetectorYieldExpectation, ObservedCounts, detector_yield_expectation, nuclear_event_expectation
+from .channel_response import (
+    ChannelIdentity, GAMMA_CHANNEL, PAIR_FORMATION_CHANNEL,
+    channel_expectations_from_rates, map_channel_detector_yields,
+)
 
 __all__ = [
     "BASIS_ID_NI60_J0_J2", "NI60_FIRST_EXCITED_LEVEL_KEV", "NI60_J0_J2_BASIS",
@@ -23,4 +27,6 @@ __all__ = [
     "EvidenceClass", "EvidenceQuantity",
     "DetectorResponse", "DetectorYieldExpectation", "ObservedCounts",
     "detector_yield_expectation", "nuclear_event_expectation",
+    "ChannelIdentity", "GAMMA_CHANNEL", "PAIR_FORMATION_CHANNEL",
+    "channel_expectations_from_rates", "map_channel_detector_yields",
 ]
