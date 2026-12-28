@@ -22,6 +22,8 @@ from .response_uncertainty import (
     propagate_response_covariance, response_identifiability,
 )
 
+from .synthetic_recovery import SpectralRecovery, recover_synthetic_spectrum
+
 __all__ = [
     "BASIS_ID_NI60_J0_J2", "NI60_FIRST_EXCITED_LEVEL_KEV", "NI60_J0_J2_BASIS",
     "BasisState", "NuclearBasis", "build_hamiltonian", "validate_hermitian_matrix",
@@ -39,6 +41,7 @@ __all__ = [
     "channel_expectations_from_rates", "map_channel_detector_yields",
     "BinnedDetectorResponse", "BinnedDetectorYieldExpectation",
     "binned_detector_yield_expectation", "map_binned_channel_detector_yields",
+    "SpectralRecovery", "recover_synthetic_spectrum",
     "ResponseIdentifiability", "ResponseUncertaintyResult",
     "propagate_response_covariance", "response_identifiability",
 ]
