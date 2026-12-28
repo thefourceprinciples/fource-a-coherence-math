@@ -89,11 +89,18 @@ def test_lindblad_derivative_is_zero_for_stationary_ground_state():
     )
 
 
-def test_collapse_operator_constructor_returns_ten_channels():
-    operators = ni60_e2_collapse_operators(2.0, 3.0)
-    assert len(operators) == 10
+def test_collapse_operator_constructor_returns_fifteen_distinct_channels():
+    operators = ni60_e2_collapse_operators(4.0, 1.0, pair_formation_rate_s=0.5)
+    assert len(operators) == 15
     assert all(operator.shape == (6, 6) for operator in operators)
     assert all(not operator.flags.writeable for operator in operators)
+    for excited_index in range(1, 6):
+        gamma = sum(float(abs(op[0, excited_index]) ** 2) for op in operators[:5])
+        electron = sum(float(abs(op[0, excited_index]) ** 2) for op in operators[5:10])
+        pair = sum(float(abs(op[0, excited_index]) ** 2) for op in operators[10:15])
+        assert gamma == pytest.approx(4.0)
+        assert electron == pytest.approx(1.0)
+        assert pair == pytest.approx(0.5)
 
 
 def test_gamma_and_conversion_operators_have_expected_amplitudes():
