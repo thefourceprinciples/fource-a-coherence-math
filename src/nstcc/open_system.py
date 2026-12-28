@@ -223,22 +223,27 @@ def evolve_density_state(
 
 def ni60_e2_collapse_operators(
     gamma_rate_s: float,
-    internal_conversion_rate_s: float,
+    electron_conversion_rate_s: float,
+    pair_formation_rate_s: float = 0.0,
     basis: NuclearBasis = NI60_J0_J2_BASIS,
 ) -> tuple[ComplexMatrix, ...]:
-    """Build ten effective jumps: gamma and conversion from each J=2 substate.
+    """Build 15 effective jumps: three distinct channels for each J=2 substate.
 
-    Each of the five substates receives the supplied total channel rate. The
-    resulting excited-level population decays at gamma_rate + IC_rate.
+    The returned order is five gamma jumps, five electron-conversion jumps,
+    then five internal-pair-formation jumps. Each channel rate is distributed
+    equally over the five magnetic substates in this effective model.
     """
     if not isinstance(basis, NuclearBasis):
         raise TypeError("basis must be a NuclearBasis")
     if basis.basis_id != NI60_J0_J2_BASIS.basis_id or basis.dimension != 6:
         raise ValueError("Ni-60 E2 jumps require the canonical six-state basis")
-    gamma = _finite_nonnegative(gamma_rate_s, "gamma_rate_s")
-    conversion = _finite_nonnegative(internal_conversion_rate_s, "internal_conversion_rate_s")
+    rates = (
+        _finite_nonnegative(gamma_rate_s, "gamma_rate_s"),
+        _finite_nonnegative(electron_conversion_rate_s, "electron_conversion_rate_s"),
+        _finite_nonnegative(pair_formation_rate_s, "pair_formation_rate_s"),
+    )
     operators = []
-    for rate in (gamma, conversion):
+    for rate in rates:
         amplitude = math.sqrt(rate)
         for excited_index in range(1, 6):
             jump = np.zeros((6, 6), dtype=np.complex128)
