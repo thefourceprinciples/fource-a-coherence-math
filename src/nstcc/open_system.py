@@ -115,6 +115,7 @@ def evolve_density_state(
     steps: int,
     *,
     collapse_operators: Iterable[object] = (),
+    basis: NuclearBasis = NI60_J0_J2_BASIS,
     atol: float = 1e-12,
 ) -> EvolutionResult:
     """Integrate a Lindblad master equation using classical fixed-step RK4.
@@ -126,7 +127,10 @@ def evolve_density_state(
         raise TypeError("initial_state must be a DensityState")
     duration = _finite_nonnegative(duration_s, "duration_s")
     count = _positive_integer(steps, "steps")
-    dimension = initial_state.matrix.shape[0]
+    if not isinstance(basis, NuclearBasis):
+        raise TypeError("basis must be a NuclearBasis")
+    validate_state_basis(initial_state, basis)
+    dimension = basis.dimension
     hamiltonian = validate_hermitian_matrix(hamiltonian_kev, dimension=dimension)
     operators = validate_collapse_operators(collapse_operators, dimension)
     dt = duration / count
@@ -146,7 +150,7 @@ def evolve_density_state(
             raise ValueError(f"nonfinite density matrix at integration step {index + 1}")
         current_time = duration * (index + 1) / count
         try:
-            validated = density_state(candidate, _basis_for_state(initial_state), atol=atol)
+            validated = density_state(candidate, basis, atol=atol)
         except (ValueError, TypeError) as exc:
             raise ValueError(
                 f"density-state physicality validation failed at integration step {index + 1}"
@@ -155,16 +159,6 @@ def evolve_density_state(
         times.append(current_time)
         states.append(validated)
     return EvolutionResult(tuple(times), tuple(states))
-
-
-def _basis_for_state(state: DensityState) -> NuclearBasis:
-    """Resolve only the canonical basis supported by this initial solver version."""
-    if state.basis_id == NI60_J0_J2_BASIS.basis_id and state.matrix.shape == (
-        NI60_J0_J2_BASIS.dimension,
-        NI60_J0_J2_BASIS.dimension,
-    ):
-        return NI60_J0_J2_BASIS
-    raise ValueError("this solver version requires the canonical Ni-60 J=0 plus J=2 basis")
 
 
 def ni60_e2_collapse_operators(
