@@ -38,8 +38,8 @@ def estimate_poisson_spectrum(
 ) -> PoissonEstimate:
     """Fit nonnegative intensities by Poisson EM with known background.
 
-    KKT residual is the maximum absolute projected gradient of negative
-    log likelihood. A nonconverged estimate is explicitly marked. No
+    KKT residual is the maximum absolute projected-gradient mapping
+    x - projection(x - gradient) for negative log likelihood. A nonconverged estimate is explicitly marked. No
     regularization or uncertainty intervals are inferred.
     """
     if not isinstance(response, BinnedDetectorResponse):
@@ -68,7 +68,7 @@ def estimate_poisson_spectrum(
             raise ValueError("invalid Poisson prediction")
         ratio = np.divide(y, mu, out=np.zeros_like(y), where=mu > 0)
         gradient = a.T @ (1 - ratio)
-        kkt = float(np.max(np.abs(np.where(x > 0, gradient, np.minimum(gradient, 0)))))
+        kkt = float(np.max(np.abs(np.minimum(x, gradient))))
         if not math.isfinite(kkt):
             raise ValueError("Poisson reconstruction overflowed")
         if kkt <= tol:
