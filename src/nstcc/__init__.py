@@ -22,6 +22,11 @@ from .states import (
     validate_state_basis,
 )
 from .e2 import e2_transition_components, validate_e2_tensor_components
+from .strengths import (
+    E2TransitionStrengths,
+    e2_transition_strengths,
+    reduced_transition_strength,
+)
 
 __all__ = [
     "BASIS_ID_NI60_J0_J2",
@@ -39,4 +44,7 @@ __all__ = [
     "validate_state_basis",
     "e2_transition_components",
     "validate_e2_tensor_components",
+    "E2TransitionStrengths",
+    "e2_transition_strengths",
+    "reduced_transition_strength",
 ]
