@@ -30,7 +30,10 @@ from .nonnegative import NonnegativeEstimate, estimate_nonnegative_spectrum
 
 from .poisson_mle import PoissonEstimate, estimate_poisson_spectrum
 
+from .estimator_comparison import EstimatorComparison, compare_estimators
+
 __all__ = [
+    "EstimatorComparison", "compare_estimators",
     "PoissonEstimate", "estimate_poisson_spectrum",
     "BASIS_ID_NI60_J0_J2", "NI60_FIRST_EXCITED_LEVEL_KEV", "NI60_J0_J2_BASIS",
     "BasisState", "NuclearBasis", "build_hamiltonian", "validate_hermitian_matrix",
