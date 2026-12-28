@@ -374,7 +374,7 @@ def _deterministic_mixed_state():
 
 @pytest.mark.parametrize(
     "gamma_rate,conversion_rate,duration",
-    [(0.0, 0.7, 0.3), (0.4, 0.0, 0.8), (0.3, 0.2, 0.6), (2.0, 3.0, 0.1)],
+    [(0.0, 0.7e18, 0.3e-18), (0.4e18, 0.0, 0.8e-18), (0.3e18, 0.2e18, 0.6e-18), (2.0e18, 3.0e18, 0.1e-18)],
 )
 def test_solver_matches_independent_closed_form_for_mixed_coherent_states(
     gamma_rate, conversion_rate, duration
@@ -401,7 +401,7 @@ def test_solver_matches_independent_closed_form_for_mixed_coherent_states(
 def test_independent_reference_covers_excited_excited_and_ground_excited_coherences():
     initial = _deterministic_mixed_state()
     hamiltonian = np.diag([0.0, 0.4, 0.4, 0.4, 0.4, 0.4])
-    gamma_rate, conversion_rate, duration = 0.6, 0.4, 0.5
+    gamma_rate, conversion_rate, duration = 0.6e18, 0.4e18, 0.5e-18
     result = evolve_density_state(
         initial,
         hamiltonian,
