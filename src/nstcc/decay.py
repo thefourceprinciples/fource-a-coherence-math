@@ -77,6 +77,9 @@ def e2_decay_rates(
         alpha_electron_conversion = 0.0
     alpha_e = _finite_nonnegative(alpha_electron_conversion, "alpha_electron_conversion")
     alpha_pair = _finite_nonnegative(alpha_pair_formation, "alpha_pair_formation")
+    energy_mev = _finite_nonnegative(gamma_energy_mev, "gamma_energy_mev")
+    if alpha_pair > 0.0 and energy_mev < 1.0219979:
+        raise ValueError("internal pair formation requires transition energy at or above 1.0219979 MeV")
     gamma_rate = e2_gamma_rate_s(b_e2_e2_fm4, gamma_energy_mev)
     electron_rate = gamma_rate * alpha_e
     pair_rate = gamma_rate * alpha_pair
