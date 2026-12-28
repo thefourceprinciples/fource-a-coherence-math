@@ -34,7 +34,10 @@ from .estimator_comparison import EstimatorComparison, compare_estimators
 
 from .synthetic_trials import RecoveryMetrics, SyntheticTrials, run_synthetic_trials
 
+from .response_mismatch import MismatchTrials, run_response_mismatch_trials
+
 __all__ = [
+    "MismatchTrials", "run_response_mismatch_trials",
     "RecoveryMetrics", "SyntheticTrials", "run_synthetic_trials",
     "EstimatorComparison", "compare_estimators",
     "PoissonEstimate", "estimate_poisson_spectrum",
