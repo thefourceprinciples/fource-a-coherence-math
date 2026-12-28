@@ -1,7 +1,8 @@
 """NSTCC: Nuclear State Transitions Under Coherence Constraints.
 
-The package begins with a conventional nuclear basis, Hamiltonian, and
-validated state representations. Fource-A analysis remains downstream.
+The package begins with a conventional nuclear basis, Hamiltonian, validated
+state representations, and explicit electromagnetic transition operators.
+Fource-A analysis remains downstream.
 """
 
 from .basis import (
@@ -20,6 +21,7 @@ from .states import (
     unpolarized_excited_state,
     validate_state_basis,
 )
+from .e2 import e2_transition_components, validate_e2_tensor_components
 
 __all__ = [
     "BASIS_ID_NI60_J0_J2",
@@ -35,4 +37,6 @@ __all__ = [
     "pure_state",
     "unpolarized_excited_state",
     "validate_state_basis",
+    "e2_transition_components",
+    "validate_e2_tensor_components",
 ]
