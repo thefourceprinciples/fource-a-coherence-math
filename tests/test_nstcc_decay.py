@@ -67,10 +67,10 @@ def test_gamma_rate_rejects_invalid_strength_or_energy(
         e2_gamma_rate_s(strength, energy)  # type: ignore[arg-type]
 
 
-@pytest.mark.parametrize("alpha_ic", [-1.0, float("nan"), float("inf"), True, "0.1"])
-def test_decay_rates_reject_invalid_conversion_coefficient(alpha_ic: object) -> None:
-    with pytest.raises(ValueError, match="alpha_ic"):
-        e2_decay_rates(1.0, 1.0, alpha_ic)  # type: ignore[arg-type]
+@pytest.mark.parametrize("alpha_electron_conversion", [-1.0, float("nan"), float("inf"), True, "0.1"])
+def test_decay_rates_reject_invalid_conversion_coefficient(alpha_electron_conversion: object) -> None:
+    with pytest.raises(ValueError, match="alpha_electron_conversion"):
+        e2_decay_rates(1.0, 1.0, alpha_electron_conversion)  # type: ignore[arg-type]
 
 
 def test_decay_rates_reject_conversion_overflow() -> None:

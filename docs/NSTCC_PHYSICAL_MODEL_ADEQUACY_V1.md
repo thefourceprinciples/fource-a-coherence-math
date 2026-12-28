@@ -139,3 +139,30 @@ The existing six-state model is a useful conventional baseline for a single E2 t
 The audit found one concrete semantic/modeling defect: the code labels the full ENSDF non-photon coefficient as internal conversion even though the evaluation reports an internal-pair-formation contribution separately. This should be corrected before channel-resolved conclusions are drawn.
 
 No new nuclear mechanism, transmutation pathway, or Fource-A physical advantage is established by this audit.
+
+
+## Sweep 13 implementation: channel-resolved decay
+
+The scalar non-photon coefficient is no longer assigned wholly to electron
+internal conversion. The Ni-60 benchmark now preserves the ENSDF components:
+
+- Electron conversion: K = 0.0001137, L = 0.00001108,
+  M = 0.000001560, N = 0.0000000673.
+- Internal pair formation (IPF): 0.0000361.
+- Sum of listed components: 0.0001625073.
+- Separately evaluated aggregate coefficient: 0.0001625(23).
+
+The small central-value difference is consistent with the displayed
+rounding. The aggregate uncertainty is retained as a single evaluated input;
+component uncertainties are not combined as independent because their
+covariance/systematic relationships are not available in this implementation.
+
+The rate model now exposes gamma, electron-conversion, and pair-formation
+rates and branching fractions independently. The Ni-60 effective Lindblad
+constructor likewise returns three separately ordered groups of five jumps.
+Internal pair formation is rejected below the 1.0219979 MeV kinematic
+threshold. These remain effective channel rates, not resolved electron,
+positron, atomic-vacancy, or photon-field dynamics.
+
+The benchmark continues to be a cross-source consistency check, not a full
+physical validation or a model of material transmutation.

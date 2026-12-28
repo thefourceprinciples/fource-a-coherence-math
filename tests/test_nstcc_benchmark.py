@@ -46,7 +46,7 @@ def test_benchmark_uncertainty_is_finite_and_positive():
     [
         ("gamma_energy_kev", 0.0),
         ("b_e2_up_eb2", 0.0),
-        ("alpha_ic", float("nan")),
+        ("alpha_non_gamma_total_evaluated", float("nan")),
         ("b_e2_up_uncertainty_eb2", -1.0),
         ("evaluated_half_life_ps", 0.0),
     ],
