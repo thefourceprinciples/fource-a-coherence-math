@@ -32,7 +32,10 @@ from .poisson_mle import PoissonEstimate, estimate_poisson_spectrum
 
 from .estimator_comparison import EstimatorComparison, compare_estimators
 
+from .synthetic_trials import RecoveryMetrics, SyntheticTrials, run_synthetic_trials
+
 __all__ = [
+    "RecoveryMetrics", "SyntheticTrials", "run_synthetic_trials",
     "EstimatorComparison", "compare_estimators",
     "PoissonEstimate", "estimate_poisson_spectrum",
     "BASIS_ID_NI60_J0_J2", "NI60_FIRST_EXCITED_LEVEL_KEV", "NI60_J0_J2_BASIS",
