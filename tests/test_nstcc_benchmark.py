@@ -57,5 +57,5 @@ def test_benchmark_rejects_invalid_inputs(field, value):
 
 
 def test_benchmark_rejects_wrong_transition():
-    with pytest.raises(ValueError, match="2+ -> 0+"):
+    with pytest.raises(ValueError, match=r"2\+ -> 0\+"):
         calculate_ni60_e2_benchmark(replace(NI60_E2_BENCHMARK, initial_J=4))
